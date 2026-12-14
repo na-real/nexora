@@ -2,6 +2,10 @@
 
 **Tagline:** *Your Career. Your Next Chapter.*
 
+- **Live Deployment (Fly.io):** https://nexora-shimmering-voice-4094.fly.dev/
+- **Repository:** https://github.com/na-real/nexora
+- **Architecture Docs:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
 NEXORA is a full-stack, security-first career intelligence platform built with Python, Flask, SQLAlchemy, and the OpenAI Python SDK. It helps students, fresh graduates, job seekers, and experienced professionals build accurate, ATS-readable resumes from a verified career profile, analyze job descriptions, inspect and approve every AI tailoring suggestion side-by-side, generate personalized cover letters, evaluate estimated ATS compatibility, map skill gaps into a learning roadmap, and track job applications end-to-end.
 
 ---
@@ -31,16 +35,16 @@ Most resume generators overwrite user data or invent qualifications. NEXORA is b
 
 ---
 
-## 3. Screenshots & Key Screens
+## 3. Live App & Key Screens
 
-> Start the app locally (`python run.py`) and visit `http://127.0.0.1:5000` to view each module. To include screenshots in your fork or release notes, capture images into `docs/screenshots/` and embed them here:
->
-> - **Landing & Auth** (`/`, `/login`, `/register`) — NEXORA navy & electric-blue SaaS identity with Argon2id auth.
-> - **Career Dashboard** (`/dashboard`) — Profile completion meter, recent resumes/cover letters, ATS summary, and application stats.
-> - **Visual Resume Builder** (`/resumes/builder`) — Structured section & entry editor with live 5-template preview and PDF/DOCX export.
-> - **Job Description Analyzer** (`/jobs`) — Mandatory vs. preferred requirement extraction, editable tags, and raw JD re-analysis.
-> - **AI Tailoring Approval Center** (`/tailoring`) — Side-by-side diffs, live approved preview, missing skill classification, and audit history.
-> - **Cover Letter Studio, ATS Analyzer, Skill Gap Roadmap & Tracker** (`/cover-letters`, `/ats`, `/skill-gaps`, `/applications`).
+Try NEXORA live at **https://nexora-shimmering-voice-4094.fly.dev/** or start it locally (`python run.py` -> `http://127.0.0.1:5000`) to explore every workflow:
+
+- **Landing & Auth** (`/`, `/login`, `/register`) — NEXORA navy & electric-blue SaaS identity with Argon2id auth.
+- **Career Dashboard** (`/dashboard`) — Profile completion meter, recent resumes/cover letters, ATS summary, and application stats.
+- **Visual Resume Builder** (`/resumes/builder`) — Structured section & entry editor with live 5-template preview and PDF/DOCX export.
+- **Job Description Analyzer** (`/jobs`) — Mandatory vs. preferred requirement extraction, editable tags, and raw JD re-analysis.
+- **AI Tailoring Approval Center** (`/tailoring`) — Side-by-side diffs, live approved preview, missing skill classification, and audit history.
+- **Cover Letter Studio, ATS Analyzer, Skill Gap Roadmap & Tracker** (`/cover-letters`, `/ats`, `/skill-gaps`, `/applications`).
 
 ---
 
@@ -86,6 +90,8 @@ NEXORA/
 │   │   └── images/
 │   ├── templates/
 │   └── utils/
+├── docs/
+│   └── ARCHITECTURE.md
 ├── migrations/
 ├── tests/
 ├── uploads/               # Private uploaded resumes/JDs (gitignored)
@@ -104,19 +110,23 @@ NEXORA/
 
 ## 7. Windows 11 Installation & Python Environment Setup
 
-Open **Windows PowerShell** in the project root (`NEXORA`) and run:
+Open **Windows PowerShell**, clone the repository, and set up the virtual environment:
 
 ```powershell
-# 1. Verify Python 3.11+ is installed
+# 1. Clone the repository
+git clone https://github.com/na-real/nexora.git
+cd nexora
+
+# 2. Verify Python 3.11+ is installed
 python --version
 
-# 2. Create a virtual environment
+# 3. Create a virtual environment
 python -m venv .venv
 
-# 3. Activate the virtual environment
+# 4. Activate the virtual environment
 .\.venv\Scripts\Activate.ps1
 
-# 4. Upgrade pip and install dependencies
+# 5. Upgrade pip and install dependencies
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -145,16 +155,14 @@ Edit `.env`:
 
 ## 9. Database Configuration & Migrations
 
-Initialize and apply migrations with Flask-Migrate:
+The Alembic migration repository (`migrations/`) is already initialized. Apply the schema migrations with Flask-Migrate:
 
 ```powershell
 $env:FLASK_APP = "run.py"
-flask db init
-flask db migrate -m "Initial NEXORA schema"
 flask db upgrade
 ```
 
-*(In `development` mode, `create_app()` also ensures tables exist automatically via `db.create_all()` if migrations haven't been run yet.)*
+*(When adding future model changes, run `flask db migrate -m "Describe change"` followed by `flask db upgrade`. In `development` mode, `create_app()` also ensures tables exist automatically via `db.create_all()` if migrations haven't been run yet.)*
 
 ---
 
@@ -178,7 +186,7 @@ $env:SECRET_KEY = "your-strong-production-secret"
 
 ## 11. Running Automated Tests
 
-Run the full `pytest` suite (uses isolated in-memory SQLite and mocked/deterministic AI—no paid API calls required):
+Run the full `pytest` suite (19 unit, integration, document, route, and security tests using isolated in-memory SQLite and mocked/deterministic AI—no paid API calls required):
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -187,13 +195,26 @@ pytest -v
 
 ---
 
-## 12. Deployment Instructions (Cloud / Linux)
+## 12. Deployment Instructions
 
+### Fly.io (Live Production Setup)
+1. Install `flyctl` and sign in (`fly auth login`).
+2. Configure `SECRET_KEY` and `FLASK_ENV=production` as Fly secrets:
+   ```powershell
+   fly secrets set SECRET_KEY="<strong-random-hex>" FLASK_ENV=production
+   ```
+3. Launch / deploy using the production `Dockerfile` (runs `flask db upgrade` then `gunicorn` on port `8080`):
+   ```powershell
+   fly deploy --remote-only
+   ```
+4. Verify with `fly status` and `GET /health` (`{"database":"ok","service":"NEXORA","status":"ok"}`).
+
+### Generic Cloud / Linux Hosting
 1. Provision a PostgreSQL database and set `DATABASE_URL`.
 2. Set `FLASK_ENV=production`, a strong `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, and optionally `OPENAI_API_KEY`.
 3. Run database migrations: `flask db upgrade`.
 4. Start with `gunicorn -w 4 -b 0.0.0.0:$PORT run:app` (see `Procfile`).
-5. Monitor readiness via `GET /health` (returns HTTP 200 when database connectivity succeeds).
+5. Monitor readiness via `GET /health`.
 
 ---
 
