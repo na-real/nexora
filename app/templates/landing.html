@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}NEXORA — Your Career. Your Next Chapter.{% endblock %}
+
+{% block public_content %}
+<div style="min-height:100vh;display:flex;flex-direction:column;background:var(--nx-bg);">
+  <header style="background:#fff;border-bottom:1px solid var(--nx-border);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <img src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="36">
+    <div style="display:flex;gap:10px;">
+      <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline">Sign In</a>
+      <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary">Get Started</a>
+    </div>
+  </header>
+
+  <section style="max-width:1120px;margin:0 auto;padding:64px 24px 40px;text-align:center;">
+    <span class="nx-badge" style="margin-bottom:14px;">AI-Powered Career Intelligence Platform</span>
+    <h1 style="font-size:42px;line-height:1.15;color:var(--nx-navy);margin:0 0 16px;font-weight:800;letter-spacing:-0.03em;">
+      Your Career. Your Next Chapter.
+    </h1>
+    <p style="max-width:680px;margin:0 auto 28px;color:var(--nx-muted);font-size:17px;">
+      Build ATS-ready resumes grounded strictly in your verified experience, analyze target job descriptions, review every AI tailoring suggestion side-by-side, and track your career growth with full transparency.
+    </p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary" style="padding:12px 24px;font-size:15px;">Create Free Account</a>
+      <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline" style="padding:12px 24px;font-size:15px;">Sign In to Workspace</a>
+    </div>
+  </section>
+
+  <section style="max-width:1120px;margin:0 auto;padding:20px 24px 64px;" class="nx-grid nx-grid-3">
+    <div class="nx-card">
+      <h3 class="nx-card-title">Verified Profile Source of Truth</h3>
+      <p style="color:var(--nx-muted);margin:0;">Store your real education, experience, projects, and confirmed skills once. NEXORA never invents qualifications or unverified metrics.</p>
+    </div>
+    <div class="nx-card">
+      <h3 class="nx-card-title">Approval-First AI Tailoring</h3>
+      <p style="color:var(--nx-muted);margin:0;">Compare your resume against any job description, inspect every proposed edit side-by-side, approve or customize changes, and keep your original intact.</p>
+    </div>
+    <div class="nx-card">
+      <h3 class="nx-card-title">End-to-End Career Suite</h3>
+      <p style="color:var(--nx-muted);margin:0;">Generate tailored PDF/DOCX resumes across 5 templates, craft personalized cover letters, run ATS checks, map skill gaps, and track applications.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

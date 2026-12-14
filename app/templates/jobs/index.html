@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Job Description Analyzer — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Job Description Analyzer</h1>
+    <p class="nx-page-subtitle">Paste a job posting or upload a PDF, DOCX, or TXT file to extract mandatory vs. preferred qualifications.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Analyze New Job Description</h2>
+    <form method="post" action="{{ url_for('jobs.analyze_job') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-grid nx-grid-3">
+        <div class="nx-form-group"><label class="nx-label">Job Title</label><input class="nx-input" name="title" placeholder="e.g., Backend Engineer"></div>
+        <div class="nx-form-group"><label class="nx-label">Company Name</label><input class="nx-input" name="company" placeholder="Optional"></div>
+        <div class="nx-form-group"><label class="nx-label">Location</label><input class="nx-input" name="location" placeholder="Remote / City"></div>
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label">Paste Job Description</label>
+        <textarea class="nx-textarea" name="raw_text" style="min-height:170px;" placeholder="Paste the full job description here..."></textarea>
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label">Or Upload PDF / DOCX / TXT (max 5 MB)</label>
+        <input class="nx-input" type="file" name="job_file" accept=".pdf,.docx,.txt">
+      </div>
+      <button type="submit" class="nx-btn nx-btn-primary">Extract & Classify Requirements</button>
+    </form>
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Analyzed Job Descriptions ({{ jobs|length }})</h2>
+    {% if jobs %}
+      {% for j in jobs %}
+      <div style="padding:12px 0;border-bottom:1px solid var(--nx-border);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <a href="{{ url_for('jobs.view_job', job_id=j.id) }}" style="font-weight:600;color:var(--nx-navy);">{{ j.title }}</a>
+          <div style="font-size:12.5px;color:var(--nx-muted);">
+            {{ j.company or 'Unspecified Company' }}{% if j.location %} · {{ j.location }}{% endif %} · {{ j.created_at.strftime('%Y-%m-%d') }}
+          </div>
+          {% if j.analysis %}
+            <div style="font-size:12px;color:var(--nx-blue);margin-top:3px;">
+              {{ j.analysis.required_skills|length }} mandatory · {{ j.analysis.preferred_skills|length }} preferred skills
+            </div>
+          {% endif %}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <a href="{{ url_for('jobs.view_job', job_id=j.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">Inspect</a>
+          <form method="post" action="{{ url_for('jobs.delete_job', job_id=j.id) }}" data-confirm="Delete this job description?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm" style="color:var(--nx-error);">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="nx-empty">
+        <h3>No analyzed jobs yet</h3>
+        <p>Submit a job description on the left to extract skills, responsibilities, and ATS keywords.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

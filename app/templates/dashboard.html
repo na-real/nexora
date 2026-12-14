@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Welcome back, {{ current_user.full_name }}</h1>
+    <p class="nx-page-subtitle">Your resumes, tailored applications, and career workspace.</p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{{ url_for('resumes.builder') }}" class="nx-btn nx-btn-primary">Open Resume Builder</a>
+    <a href="{{ url_for('tailoring.index') }}" class="nx-btn nx-btn-navy">Tailor for a Job</a>
+  </div>
+</div>
+
+{% if profile_completion < 50 %}
+<div class="nx-card" style="margin-bottom:20px;border-left:4px solid var(--nx-blue);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h3 style="margin:0 0 4px;color:var(--nx-navy);font-size:15.5px;">Complete your Career Profile</h3>
+      <p style="margin:0;color:var(--nx-muted);font-size:13.5px;">Save your experience and skills once to reuse across any Overleaf template.</p>
+    </div>
+    <a href="{{ url_for('profile.view_profile') }}" class="nx-btn nx-btn-primary nx-btn-sm">Complete Profile ({{ profile_completion }}%)</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="nx-grid nx-grid-4" style="margin-bottom:24px;">
+  <div class="nx-stat-card">
+    <div class="nx-stat-label">Profile Completion</div>
+    <div class="nx-stat-value">{{ profile_completion }}%</div>
+    <div class="nx-progress" style="margin-top:10px;"><div class="nx-progress-bar" style="width:{{ profile_completion }}%;"></div></div>
+  </div>
+  <div class="nx-stat-card">
+    <div class="nx-stat-label">Resumes</div>
+    <div class="nx-stat-value">{{ total_resumes }}</div>
+    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:6px;">{{ jobs_count }} job(s) analyzed</div>
+  </div>
+  <div class="nx-stat-card">
+    <div class="nx-stat-label">Latest ATS Estimate</div>
+    <div class="nx-stat-value">{{ latest_ats.overall_score ~ '/100' if latest_ats else '—' }}</div>
+    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:6px;">
+      {% if latest_ats %}{{ latest_ats.keyword_match_pct }}% keyword match{% else %}<a href="{{ url_for('ats.index') }}">Run ATS check</a>{% endif %}
+    </div>
+  </div>
+  <div class="nx-stat-card">
+    <div class="nx-stat-label">Applications</div>
+    <div class="nx-stat-value">{{ app_stats.total }}</div>
+    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:6px;">{{ app_stats.interviews }} interviews · {{ app_stats.offers }} offers</div>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+  <div class="nx-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 class="nx-card-title" style="margin:0;">Recent Resumes</h2>
+      <a href="{{ url_for('resumes.list_resumes') }}" style="font-size:13px;">Manage all →</a>
+    </div>
+    {% if recent_resumes %}
+      <ul style="list-style:none;padding:0;margin:0;">
+        {% for r in recent_resumes %}
+        <li style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--nx-border);">
+          <div>
+            <a href="{{ url_for('resumes.builder', resume_id=r.id) }}" style="font-weight:600;color:var(--nx-navy);">{{ r.title }}</a>
+            <div style="font-size:12px;color:var(--nx-muted);">v{{ r.current_version_number }} · {{ r.template_key.replace('_', ' ').title() }}</div>
+          </div>
+          {% if r.is_tailored %}<span class="nx-badge nx-badge-success">Tailored</span>{% else %}<span class="nx-badge nx-badge-neutral">Base</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="nx-empty">
+        <h3>No resumes yet</h3>
+        <p>Upload an existing PDF/DOCX or build one from your profile.</p>
+        <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-primary nx-btn-sm">Create or Upload Resume</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="nx-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 class="nx-card-title" style="margin:0;">Recent Applications</h2>
+      <a href="{{ url_for('applications.index') }}" style="font-size:13px;">Open tracker →</a>
+    </div>
+    {% if recent_applications %}
+      <ul style="list-style:none;padding:0;margin:0;">
+        {% for app in recent_applications %}
+        <li style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--nx-border);">
+          <div>
+            <strong style="color:var(--nx-navy);">{{ app.job_title }}</strong>
+            <div style="font-size:12px;color:var(--nx-muted);">{{ app.company }}</div>
+          </div>
+          <span class="nx-badge">{{ app.status.replace('_', ' ').title() }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="nx-empty">
+        <h3>No applications yet</h3>
+        <p>Track roles and which tailored resume you submitted.</p>
+        <a href="{{ url_for('applications.index') }}" class="nx-btn nx-btn-outline nx-btn-sm">Add Application</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="nx-card" style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+  <div style="font-size:13.5px;color:var(--nx-muted);">
+    <strong>More tools:</strong>
+    <a href="{{ url_for('cover_letters.index') }}" style="margin-left:8px;">Cover Letters ({{ recent_cover_letters|length }})</a>
+    <span style="margin:0 8px;">·</span>
+    <a href="{{ url_for('skill_gaps.index') }}">Skill Gaps{% if latest_skill_gap %} ({{ latest_skill_gap.missing_mandatory_skills|length }} mandatory missing){% endif %}</a>
+    <span style="margin:0 8px;">·</span>
+    <a href="{{ url_for('jobs.list_jobs') }}">Job Analyzer</a>
+  </div>
+  <a href="{{ url_for('resumes.list_resumes') }}#upload-resume" class="nx-btn nx-btn-outline nx-btn-sm">Upload PDF / DOCX</a>
+</div>
+{% endblock %}

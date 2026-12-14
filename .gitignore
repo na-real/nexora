@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Database & local instance files
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Private user uploads and generated artifacts
+uploads/*
+generated_documents/*
+!uploads/.gitkeep
+!generated_documents/.gitkeep
+
+# Testing & logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+logs/
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

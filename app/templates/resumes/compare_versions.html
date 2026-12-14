@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Compare Resume Versions — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Version Comparison — {{ resume.title }}</h1>
+    <p class="nx-page-subtitle">Inspect differences between stored resume snapshots.</p>
+  </div>
+  <a href="{{ url_for('resumes.builder', resume_id=resume.id) }}" class="nx-btn nx-btn-outline">Back to Builder</a>
+</div>
+
+<div class="nx-card" style="margin-bottom:18px;">
+  <form method="get" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;">
+    <div class="nx-form-group" style="margin-bottom:0;min-width:220px;">
+      <label class="nx-label">Base Version</label>
+      <select class="nx-select" name="v1">
+        {% for ver in versions %}
+          <option value="{{ ver.id }}" {% if v1 and v1.id == ver.id %}selected{% endif %}>v{{ ver.version_number }} — {{ ver.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="nx-form-group" style="margin-bottom:0;min-width:220px;">
+      <label class="nx-label">Compared Version</label>
+      <select class="nx-select" name="v2">
+        {% for ver in versions %}
+          <option value="{{ ver.id }}" {% if v2 and v2.id == ver.id %}selected{% endif %}>v{{ ver.version_number }} — {{ ver.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="nx-btn nx-btn-primary">Compare</button>
+  </form>
+</div>
+
+{% if v1 and v2 %}
+<div class="nx-diff-grid">
+  <div class="nx-card">
+    <h3 class="nx-card-title">v{{ v1.version_number }} — {{ v1.label }}</h3>
+    {% for sec in v1.snapshot_json.get('sections', []) %}
+      <div style="margin-bottom:12px;">
+        <strong>{{ sec.title }}</strong>
+        <div class="nx-diff-box">{{ sec.content_json|tojson(indent=2) }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="nx-card">
+    <h3 class="nx-card-title">v{{ v2.version_number }} — {{ v2.label }}</h3>
+    {% for sec in v2.snapshot_json.get('sections', []) %}
+      <div style="margin-bottom:12px;">
+        <strong>{{ sec.title }}</strong>
+        <div class="nx-diff-box proposed">{{ sec.content_json|tojson(indent=2) }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

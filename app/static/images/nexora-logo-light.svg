@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none">
+  <rect x="2" y="4" width="40" height="40" rx="10" fill="#14243A"/>
+  <path d="M12 34V14H17L27 28V14H32V34H27L17 20V34H12Z" fill="#FFFFFF"/>
+  <path d="M17 14L32 34H27L12 14H17Z" fill="#356AE6"/>
+  <circle cx="32" cy="14" r="3" fill="#6489EF"/>
+  <text x="54" y="31" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="1.6" fill="#14243A">NEXORA</text>
+</svg>

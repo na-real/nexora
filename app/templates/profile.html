@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}Career Profile — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Verified Career Profile</h1>
+    <p class="nx-page-subtitle">Primary source of truth for resume generation, AI tailoring, and cover letters. Completion: <strong>{{ completion }}%</strong></p>
+  </div>
+</div>
+
+<div class="nx-card" style="margin-bottom:20px;">
+  <h2 class="nx-card-title">Personal & Contact Information</h2>
+  <form method="post" action="{{ url_for('profile.update_personal') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="nx-grid nx-grid-3">
+      <div class="nx-form-group"><label class="nx-label">Full Name</label><input class="nx-input" name="full_name" value="{{ profile.full_name }}" required></div>
+      <div class="nx-form-group"><label class="nx-label">Email</label><input class="nx-input" name="email" type="email" value="{{ profile.email }}" required></div>
+      <div class="nx-form-group"><label class="nx-label">Phone</label><input class="nx-input" name="phone" value="{{ profile.phone }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Location</label><input class="nx-input" name="location" value="{{ profile.location }}" placeholder="City, State / Country"></div>
+      <div class="nx-form-group"><label class="nx-label">Professional Headline</label><input class="nx-input" name="headline" value="{{ profile.headline }}" placeholder="e.g., Backend Software Engineer"></div>
+      <div class="nx-form-group"><label class="nx-label">LinkedIn URL</label><input class="nx-input" name="linkedin_url" value="{{ profile.linkedin_url }}"></div>
+      <div class="nx-form-group"><label class="nx-label">GitHub URL</label><input class="nx-input" name="github_url" value="{{ profile.github_url }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Portfolio URL</label><input class="nx-input" name="portfolio_url" value="{{ profile.portfolio_url }}"></div>
+    </div>
+    <div class="nx-form-group">
+      <label class="nx-label">Professional Summary</label>
+      <textarea class="nx-textarea" name="summary">{{ profile.summary }}</textarea>
+    </div>
+    <button type="submit" class="nx-btn nx-btn-primary">Save Personal Information</button>
+  </form>
+</div>
+
+<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Education</h2>
+    {% for edu in educations %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--nx-border);">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+          <div>
+            <strong>{{ edu.degree }}{% if edu.field_of_study %} in {{ edu.field_of_study }}{% endif %}</strong>
+            <div style="font-size:13px;color:var(--nx-muted);">{{ edu.institution }} · {{ edu.start_date }} – {{ edu.graduation_date }}{% if edu.gpa %} · GPA: {{ edu.gpa }}{% endif %}</div>
+            {% if edu.coursework %}<div style="font-size:12.5px;color:var(--nx-muted);">Coursework: {{ edu.coursework }}</div>{% endif %}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <form method="post" action="{{ url_for('profile.move_item', entity='education', item_id=edu.id, direction='up') }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nx-btn nx-btn-outline nx-btn-sm" type="submit" title="Move up" {% if loop.first %}disabled{% endif %}>↑</button></form>
+            <form method="post" action="{{ url_for('profile.move_item', entity='education', item_id=edu.id, direction='down') }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nx-btn nx-btn-outline nx-btn-sm" type="submit" title="Move down" {% if loop.last %}disabled{% endif %}>↓</button></form>
+            <form method="post" action="{{ url_for('profile.delete_education', item_id=edu.id) }}" data-confirm="Delete this education entry?" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="nx-btn nx-btn-outline nx-btn-sm" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:12.5px;color:var(--nx-blue);font-weight:600;">Edit Education</summary>
+          <form method="post" action="{{ url_for('profile.edit_education', item_id=edu.id) }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="nx-grid nx-grid-2">
+              <div class="nx-form-group"><label class="nx-label">Institution</label><input class="nx-input" name="institution" value="{{ edu.institution }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Degree</label><input class="nx-input" name="degree" value="{{ edu.degree }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Field of Study</label><input class="nx-input" name="field_of_study" value="{{ edu.field_of_study }}"></div>
+              <div class="nx-form-group"><label class="nx-label">CGPA / Percentage</label><input class="nx-input" name="gpa" value="{{ edu.gpa }}"></div>
+              <div class="nx-form-group"><label class="nx-label">Start Date</label><input class="nx-input" name="start_date" value="{{ edu.start_date }}"></div>
+              <div class="nx-form-group"><label class="nx-label">Graduation Date</label><input class="nx-input" name="graduation_date" value="{{ edu.graduation_date }}"></div>
+            </div>
+            <div class="nx-form-group"><label class="nx-label">Coursework</label><input class="nx-input" name="coursework" value="{{ edu.coursework }}"></div>
+            <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Changes</button>
+          </form>
+        </details>
+      </div>
+    {% else %}
+      <p style="color:var(--nx-muted);font-size:13.5px;">No education entries added yet.</p>
+    {% endfor %}
+
+    <details style="margin-top:14px;">
+      <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">+ Add Education</summary>
+      <form method="post" action="{{ url_for('profile.add_education') }}" style="margin-top:12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-grid nx-grid-2">
+          <div class="nx-form-group"><label class="nx-label">Institution</label><input class="nx-input" name="institution" required></div>
+          <div class="nx-form-group"><label class="nx-label">Degree</label><input class="nx-input" name="degree" required placeholder="B.S., M.Tech, etc."></div>
+          <div class="nx-form-group"><label class="nx-label">Field of Study</label><input class="nx-input" name="field_of_study"></div>
+          <div class="nx-form-group"><label class="nx-label">CGPA / Percentage</label><input class="nx-input" name="gpa"></div>
+          <div class="nx-form-group"><label class="nx-label">Start Date</label><input class="nx-input" name="start_date" placeholder="Aug 2021"></div>
+          <div class="nx-form-group"><label class="nx-label">Graduation Date</label><input class="nx-input" name="graduation_date" placeholder="May 2025"></div>
+        </div>
+        <div class="nx-form-group"><label class="nx-label">Relevant Coursework</label><input class="nx-input" name="coursework"></div>
+        <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Education</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Verified Skills</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      {% for sk in skills %}
+        <span class="nx-badge" style="gap:6px;">
+          {{ sk.name }} <small style="opacity:0.75;">({{ sk.proficiency }})</small>
+          <form method="post" action="{{ url_for('profile.delete_skill', item_id=sk.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" style="background:none;border:none;cursor:pointer;color:inherit;font-weight:700;padding:0;" title="Remove">&times;</button>
+          </form>
+        </span>
+      {% else %}
+        <p style="color:var(--nx-muted);font-size:13.5px;margin:0;">No verified skills added yet.</p>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{{ url_for('profile.add_skill') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-grid nx-grid-3">
+        <div class="nx-form-group"><label class="nx-label">Skill Name</label><input class="nx-input" name="name" required placeholder="Python, Flask, SQL"></div>
+        <div class="nx-form-group">
+          <label class="nx-label">Category</label>
+          <select class="nx-select" name="category">
+            <option value="programming_language">Programming Language</option>
+            <option value="framework">Framework</option>
+            <option value="database">Database</option>
+            <option value="tool">Tool / Cloud</option>
+            <option value="technical" selected>Technical Skill</option>
+            <option value="soft">Soft Skill</option>
+          </select>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Proficiency</label>
+          <select class="nx-select" name="proficiency">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+      </div>
+      <div class="nx-form-group"><label class="nx-label">Supporting Evidence (optional)</label><input class="nx-input" name="supporting_evidence" placeholder="Where you used this skill"></div>
+      <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Add Verified Skill</button>
+    </form>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Work Experience</h2>
+    {% for exp in experiences %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--nx-border);">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+          <div>
+            <strong>{{ exp.position }} — {{ exp.company }}</strong>
+            <div style="font-size:13px;color:var(--nx-muted);">{{ exp.location }} · {{ exp.start_date }} – {{ 'Present' if exp.is_current else exp.end_date }}</div>
+            {% if exp.responsibilities %}<div style="font-size:13px;margin-top:4px;white-space:pre-line;">{{ exp.responsibilities }}</div>{% endif %}
+            {% if exp.achievements %}<div style="font-size:12.5px;color:var(--nx-muted);margin-top:3px;white-space:pre-line;">Achievements: {{ exp.achievements }}</div>{% endif %}
+            {% if exp.technologies %}<div style="font-size:12px;color:var(--nx-blue);margin-top:3px;">Tech: {{ exp.technologies }}</div>{% endif %}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <form method="post" action="{{ url_for('profile.move_item', entity='experience', item_id=exp.id, direction='up') }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nx-btn nx-btn-outline nx-btn-sm" type="submit" {% if loop.first %}disabled{% endif %}>↑</button></form>
+            <form method="post" action="{{ url_for('profile.move_item', entity='experience', item_id=exp.id, direction='down') }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nx-btn nx-btn-outline nx-btn-sm" type="submit" {% if loop.last %}disabled{% endif %}>↓</button></form>
+            <form method="post" action="{{ url_for('profile.delete_experience', item_id=exp.id) }}" data-confirm="Delete this experience?" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="nx-btn nx-btn-outline nx-btn-sm" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:12.5px;color:var(--nx-blue);font-weight:600;">Edit Experience</summary>
+          <form method="post" action="{{ url_for('profile.edit_experience', item_id=exp.id) }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="nx-grid nx-grid-2">
+              <div class="nx-form-group"><label class="nx-label">Company</label><input class="nx-input" name="company" value="{{ exp.company }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Position</label><input class="nx-input" name="position" value="{{ exp.position }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Location</label><input class="nx-input" name="location" value="{{ exp.location }}"></div>
+              <div class="nx-form-group"><label class="nx-label">Start Date</label><input class="nx-input" name="start_date" value="{{ exp.start_date }}"></div>
+              <div class="nx-form-group"><label class="nx-label">End Date</label><input class="nx-input" name="end_date" value="{{ exp.end_date }}"></div>
+              <div class="nx-form-group" style="display:flex;align-items:center;padding-top:20px;">
+                <label style="font-size:13px;"><input type="checkbox" name="is_current" {% if exp.is_current %}checked{% endif %}> Currently working here</label>
+              </div>
+            </div>
+            <div class="nx-form-group"><label class="nx-label">Responsibilities</label><textarea class="nx-textarea" name="responsibilities">{{ exp.responsibilities }}</textarea></div>
+            <div class="nx-form-group"><label class="nx-label">Achievements</label><textarea class="nx-textarea" name="achievements" style="min-height:60px;">{{ exp.achievements }}</textarea></div>
+            <div class="nx-form-group"><label class="nx-label">Technologies</label><input class="nx-input" name="technologies" value="{{ exp.technologies }}"></div>
+            <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Changes</button>
+          </form>
+        </details>
+      </div>
+    {% else %}
+      <p style="color:var(--nx-muted);font-size:13.5px;">No experience added yet.</p>
+    {% endfor %}
+
+    <details style="margin-top:14px;">
+      <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">+ Add Experience</summary>
+      <form method="post" action="{{ url_for('profile.add_experience') }}" style="margin-top:12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-grid nx-grid-2">
+          <div class="nx-form-group"><label class="nx-label">Company</label><input class="nx-input" name="company" required></div>
+          <div class="nx-form-group"><label class="nx-label">Position</label><input class="nx-input" name="position" required></div>
+          <div class="nx-form-group"><label class="nx-label">Location</label><input class="nx-input" name="location" placeholder="City / Remote"></div>
+          <div class="nx-form-group"><label class="nx-label">Start Date</label><input class="nx-input" name="start_date" placeholder="Jun 2024"></div>
+          <div class="nx-form-group"><label class="nx-label">End Date</label><input class="nx-input" name="end_date" placeholder="Aug 2024"></div>
+          <div class="nx-form-group" style="display:flex;align-items:center;padding-top:20px;">
+            <label style="font-size:13px;"><input type="checkbox" name="is_current"> Currently working here</label>
+          </div>
+        </div>
+        <div class="nx-form-group"><label class="nx-label">Responsibilities</label><textarea class="nx-textarea" name="responsibilities"></textarea></div>
+        <div class="nx-form-group"><label class="nx-label">Achievements (verified facts only)</label><textarea class="nx-textarea" name="achievements" style="min-height:60px;"></textarea></div>
+        <div class="nx-form-group"><label class="nx-label">Technologies Used</label><input class="nx-input" name="technologies"></div>
+        <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Experience</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Projects</h2>
+    {% for proj in projects %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--nx-border);">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+          <div>
+            <strong>{{ proj.title }}</strong>
+            {% if proj.technologies %}<div style="font-size:12px;color:var(--nx-blue);">{{ proj.technologies }}</div>{% endif %}
+            {% if proj.description %}<div style="font-size:13px;margin-top:3px;">{{ proj.description }}</div>{% endif %}
+            {% if proj.outcomes %}<div style="font-size:12.5px;color:var(--nx-muted);">Outcomes: {{ proj.outcomes }}</div>{% endif %}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <form method="post" action="{{ url_for('profile.move_item', entity='project', item_id=proj.id, direction='up') }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nx-btn nx-btn-outline nx-btn-sm" type="submit" {% if loop.first %}disabled{% endif %}>↑</button></form>
+            <form method="post" action="{{ url_for('profile.move_item', entity='project', item_id=proj.id, direction='down') }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nx-btn nx-btn-outline nx-btn-sm" type="submit" {% if loop.last %}disabled{% endif %}>↓</button></form>
+            <form method="post" action="{{ url_for('profile.delete_project', item_id=proj.id) }}" data-confirm="Delete this project?" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="nx-btn nx-btn-outline nx-btn-sm" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:12.5px;color:var(--nx-blue);font-weight:600;">Edit Project</summary>
+          <form method="post" action="{{ url_for('profile.edit_project', item_id=proj.id) }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="nx-grid nx-grid-2">
+              <div class="nx-form-group"><label class="nx-label">Title</label><input class="nx-input" name="title" value="{{ proj.title }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Technologies</label><input class="nx-input" name="technologies" value="{{ proj.technologies }}"></div>
+            </div>
+            <div class="nx-form-group"><label class="nx-label">Description</label><textarea class="nx-textarea" name="description" style="min-height:68px;">{{ proj.description }}</textarea></div>
+            <div class="nx-form-group"><label class="nx-label">Responsibilities</label><textarea class="nx-textarea" name="responsibilities" style="min-height:56px;">{{ proj.responsibilities }}</textarea></div>
+            <div class="nx-form-group"><label class="nx-label">Outcomes</label><input class="nx-input" name="outcomes" value="{{ proj.outcomes }}"></div>
+            <div class="nx-grid nx-grid-2">
+              <div class="nx-form-group"><label class="nx-label">GitHub Link</label><input class="nx-input" name="github_url" value="{{ proj.github_url }}"></div>
+              <div class="nx-form-group"><label class="nx-label">Demo Link</label><input class="nx-input" name="demo_url" value="{{ proj.demo_url }}"></div>
+            </div>
+            <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Changes</button>
+          </form>
+        </details>
+      </div>
+    {% else %}
+      <p style="color:var(--nx-muted);font-size:13.5px;">No projects added yet.</p>
+    {% endfor %}
+
+    <details style="margin-top:14px;">
+      <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">+ Add Project</summary>
+      <form method="post" action="{{ url_for('profile.add_project') }}" style="margin-top:12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-grid nx-grid-2">
+          <div class="nx-form-group"><label class="nx-label">Project Title</label><input class="nx-input" name="title" required></div>
+          <div class="nx-form-group"><label class="nx-label">Technologies</label><input class="nx-input" name="technologies"></div>
+        </div>
+        <div class="nx-form-group"><label class="nx-label">Description</label><textarea class="nx-textarea" name="description" style="min-height:68px;"></textarea></div>
+        <div class="nx-form-group"><label class="nx-label">Outcomes</label><input class="nx-input" name="outcomes"></div>
+        <div class="nx-grid nx-grid-2">
+          <div class="nx-form-group"><label class="nx-label">GitHub Link</label><input class="nx-input" name="github_url"></div>
+          <div class="nx-form-group"><label class="nx-label">Demo Link</label><input class="nx-input" name="demo_url"></div>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Project</button>
+      </form>
+    </details>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Certifications</h2>
+    {% for cert in certifications %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--nx-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>{{ cert.name }}</strong> <span style="color:var(--nx-muted);font-size:13px;">{{ cert.issuer }} {{ cert.issue_date }}</span></div>
+          <form method="post" action="{{ url_for('profile.delete_certification', item_id=cert.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nx-btn nx-btn-outline nx-btn-sm" type="submit">Remove</button>
+          </form>
+        </div>
+        <details style="margin-top:4px;">
+          <summary style="cursor:pointer;font-size:12px;color:var(--nx-blue);">Edit</summary>
+          <form method="post" action="{{ url_for('profile.edit_certification', item_id=cert.id) }}" style="margin-top:6px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="nx-grid nx-grid-3">
+              <div class="nx-form-group"><label class="nx-label">Name</label><input class="nx-input" name="name" value="{{ cert.name }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Issuer</label><input class="nx-input" name="issuer" value="{{ cert.issuer }}"></div>
+              <div class="nx-form-group"><label class="nx-label">Issue Date</label><input class="nx-input" name="issue_date" value="{{ cert.issue_date }}"></div>
+            </div>
+            <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save</button>
+          </form>
+        </details>
+      </div>
+    {% else %}
+      <p style="color:var(--nx-muted);font-size:13.5px;">No certifications added yet.</p>
+    {% endfor %}
+
+    <details style="margin-top:12px;">
+      <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">+ Add Certification</summary>
+      <form method="post" action="{{ url_for('profile.add_certification') }}" style="margin-top:12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-grid nx-grid-3">
+          <div class="nx-form-group"><label class="nx-label">Certification Name</label><input class="nx-input" name="name" required></div>
+          <div class="nx-form-group"><label class="nx-label">Issuer</label><input class="nx-input" name="issuer"></div>
+          <div class="nx-form-group"><label class="nx-label">Issue Date</label><input class="nx-input" name="issue_date"></div>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Certification</button>
+      </form>
+    </details>
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Awards, Publications & Volunteering</h2>
+    {% for item in additional_items %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--nx-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><span class="nx-badge nx-badge-neutral">{{ item.item_type }}</span> <strong>{{ item.title }}</strong> <span style="color:var(--nx-muted);font-size:13px;">{{ item.organization }}</span></div>
+          <form method="post" action="{{ url_for('profile.delete_additional', item_id=item.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nx-btn nx-btn-outline nx-btn-sm" type="submit">Remove</button>
+          </form>
+        </div>
+        <details style="margin-top:4px;">
+          <summary style="cursor:pointer;font-size:12px;color:var(--nx-blue);">Edit</summary>
+          <form method="post" action="{{ url_for('profile.edit_additional', item_id=item.id) }}" style="margin-top:6px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="nx-grid nx-grid-3">
+              <div class="nx-form-group"><label class="nx-label">Title</label><input class="nx-input" name="title" value="{{ item.title }}" required></div>
+              <div class="nx-form-group"><label class="nx-label">Organization</label><input class="nx-input" name="organization" value="{{ item.organization }}"></div>
+              <div class="nx-form-group"><label class="nx-label">Date</label><input class="nx-input" name="date_label" value="{{ item.date_label }}"></div>
+            </div>
+            <div class="nx-form-group"><label class="nx-label">Description</label><input class="nx-input" name="description" value="{{ item.description }}"></div>
+            <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save</button>
+          </form>
+        </details>
+      </div>
+    {% else %}
+      <p style="color:var(--nx-muted);font-size:13.5px;">No additional entries added yet.</p>
+    {% endfor %}
+
+    <details style="margin-top:12px;">
+      <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">+ Add Entry</summary>
+      <form method="post" action="{{ url_for('profile.add_additional') }}" style="margin-top:12px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-grid nx-grid-3">
+          <div class="nx-form-group">
+            <label class="nx-label">Type</label>
+            <select class="nx-select" name="item_type">
+              <option value="award">Award</option>
+              <option value="publication">Publication</option>
+              <option value="volunteering">Volunteering</option>
+              <option value="extracurricular">Extracurricular</option>
+            </select>
+          </div>
+          <div class="nx-form-group"><label class="nx-label">Title</label><input class="nx-input" name="title" required></div>
+          <div class="nx-form-group"><label class="nx-label">Organization</label><input class="nx-input" name="organization"></div>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save Entry</button>
+      </form>
+    </details>
+  </div>
+</div>
+{% endblock %}

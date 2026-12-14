@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Approval Center — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <h1 class="nx-page-title">AI Tailoring Approval Center</h1>
+      {% if session.is_demo_mode %}<span class="nx-badge">Demo Mode Suggestions</span>{% endif %}
+      <span class="nx-badge {% if session.status == 'applied' %}nx-badge-success{% else %}nx-badge-warning{% endif %}">{{ session.status.replace('_', ' ')|title }}</span>
+    </div>
+    <p class="nx-page-subtitle">
+      Original: <strong>{{ original_resume.title }}</strong> (protected, never modified automatically) → Target: <strong>{{ job.title }}</strong>
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <form method="post" action="{{ url_for('tailoring.bulk_decide', session_id=session.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="approved">
+      <button type="submit" class="nx-btn nx-btn-success nx-btn-sm">Approve All</button>
+    </form>
+    <form method="post" action="{{ url_for('tailoring.bulk_decide', session_id=session.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="rejected">
+      <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Reject All</button>
+    </form>
+  </div>
+</div>
+
+{% if session.tailored_resume %}
+<div class="nx-alert nx-alert-success" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+  <div>
+    <strong>Tailored Resume Generated:</strong> {{ session.tailored_resume.title }} (linked to {{ job.title }}).
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('resumes.builder', resume_id=session.tailored_resume.id) }}" class="nx-btn nx-btn-primary nx-btn-sm">Open in Builder</a>
+    <a href="{{ url_for('resumes.export_pdf', resume_id=session.tailored_resume.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">Download PDF</a>
+    <a href="{{ url_for('resumes.export_docx', resume_id=session.tailored_resume.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">Download DOCX</a>
+    <a href="{{ url_for('applications.index') }}" class="nx-btn nx-btn-navy nx-btn-sm">Track Application</a>
+  </div>
+</div>
+{% endif %}
+
+<!-- Compact Match Summary -->
+<div class="nx-card" style="margin-bottom:16px;padding:14px 18px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:13px;color:var(--nx-navy);">Matched Skills:</strong>
+      {% for s in comparison.get('matching_skills', []) %}<span class="nx-badge nx-badge-success">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None detected</span>{% endfor %}
+    </div>
+    {% if comparison.get('important_keywords') %}
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <strong style="font-size:13px;color:var(--nx-muted);">Keywords:</strong>
+      {% for k in comparison.get('important_keywords', [])[:6] %}<span class="nx-badge">{{ k }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Missing Skill Recommendations (Collapsible so diffs & Overleaf preview stay front-and-center) -->
+<details class="nx-card" style="margin-bottom:20px;">
+  <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-weight:600;color:var(--nx-navy);">
+    <span>Skill Comparison &amp; Missing Skills (Click to expand)</span>
+    <span style="font-size:12.5px;color:var(--nx-muted);font-weight:500;">
+      {{ comparison.get('matching_skills', [])|length }} matched · {{ missing_skills.get('learning_priorities', [])|length }} checked
+    </span>
+  </summary>
+  <p style="font-size:13px;color:var(--nx-muted);margin:12px 0;">
+    Missing skills are <strong>never added automatically</strong> to your resume. If you already possess a skill, confirm it with supporting evidence; otherwise add it to your learning roadmap.
+  </p>
+  <div class="nx-table-wrap">
+    <table class="nx-table">
+      <thead>
+        <tr>
+          <th>Skill</th>
+          <th>Status</th>
+          <th>Context</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in missing_skills.get('learning_priorities', []) %}
+        <tr>
+          <td><strong>{{ item.skill }}</strong></td>
+          <td>
+            {% if item.status == 'matched' %}
+              <span class="nx-badge nx-badge-success">Matched</span>
+            {% elif item.status == 'missing_mandatory' %}
+              <span class="nx-badge nx-badge-error">Missing Mandatory</span>
+            {% elif item.status == 'missing_preferred' %}
+              <span class="nx-badge nx-badge-warning">Missing Preferred</span>
+            {% else %}
+              <span class="nx-badge nx-badge-neutral">{{ item.status.replace('_', ' ')|title }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size:13px;color:var(--nx-muted);">{{ item.note }}</td>
+          <td>
+            {% if item.status in ('missing_mandatory', 'missing_preferred', 'requires_confirmation', 'future_learning') %}
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <details>
+                  <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">Confirm I Know This</summary>
+                  <form method="post" action="{{ url_for('tailoring.confirm_skill_from_session', session_id=session.id) }}" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="skill_name" value="{{ item.skill }}">
+                    <input class="nx-input" name="supporting_evidence" placeholder="Where did you use {{ item.skill }}?" required style="width:200px;padding:5px 8px;font-size:12.5px;">
+                    <button type="submit" class="nx-btn nx-btn-success nx-btn-sm">Verify</button>
+                  </form>
+                </details>
+                <form method="post" action="{{ url_for('tailoring.add_skill_to_roadmap', session_id=session.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="skill_name" value="{{ item.skill }}">
+                  <input type="hidden" name="priority" value="{{ item.priority or 'high' }}">
+                  <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Save to Learning Roadmap</button>
+                </form>
+              </div>
+            {% else %}
+              <span style="font-size:12.5px;color:var(--nx-success);">Verified</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        {% for extra in missing_skills.get('existing_additional_skills', []) %}
+        <tr>
+          <td>{{ extra }}</td>
+          <td><span class="nx-badge nx-badge-neutral">Existing Additional Skill</span></td>
+          <td style="font-size:13px;color:var(--nx-muted);">Verified in your profile</td>
+          <td><span style="font-size:12.5px;color:var(--nx-muted);">Included in profile</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+
+<!-- Section-by-Section Side-by-Side Suggestions + Live Preview -->
+<div class="nx-builder-layout">
+  <div>
+    <h2 style="font-size:18px;color:var(--nx-navy);margin:0 0 12px;">Proposed Resume Modifications ({{ suggestions|length }})</h2>
+    {% for sug in suggestions %}
+    <div class="nx-card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <strong style="font-size:16px;color:var(--nx-navy);">{{ sug.section_title }}</strong>
+          {% if sug.related_requirement %}
+            <div style="font-size:12.5px;color:var(--nx-muted);">Related Requirement: {{ sug.related_requirement }}</div>
+          {% endif %}
+        </div>
+        <span class="nx-badge {% if sug.status == 'approved' %}nx-badge-success{% elif sug.status == 'rejected' %}nx-badge-error{% elif sug.status == 'edited' %}nx-badge{% else %}nx-badge-warning{% endif %}">
+          {{ sug.status|title }}
+        </span>
+      </div>
+
+      <div class="nx-diff-grid" style="margin-bottom:12px;">
+        <div>
+          <div class="nx-label">Original Text</div>
+          <div class="nx-diff-box">{{ sug.original_text or '(Empty section)' }}</div>
+        </div>
+        <div>
+          <div class="nx-label">Proposed / Edited Text</div>
+          <div class="nx-diff-box proposed">{{ sug.effective_text }}</div>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:var(--nx-muted);margin-bottom:12px;">
+        <strong>Reason:</strong> {{ sug.reason }}
+        {% if sug.supporting_evidence %}<br><strong>Evidence:</strong> {{ sug.supporting_evidence }}{% endif %}
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
+        <form method="post" action="{{ url_for('tailoring.decide_suggestion', session_id=session.id, suggestion_id=sug.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="approved">
+          <button type="submit" class="nx-btn nx-btn-success nx-btn-sm">Approve</button>
+        </form>
+        <form method="post" action="{{ url_for('tailoring.decide_suggestion', session_id=session.id, suggestion_id=sug.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="rejected">
+          <button type="submit" class="nx-btn nx-btn-danger nx-btn-sm">Reject</button>
+        </form>
+        <form method="post" action="{{ url_for('tailoring.decide_suggestion', session_id=session.id, suggestion_id=sug.id) }}" style="flex:1;min-width:220px;display:flex;gap:8px;align-items:center;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="edited">
+          <input class="nx-input" name="edited_text" value="{{ sug.effective_text }}" placeholder="Customize proposed wording...">
+          <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Save Edit</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+      <div class="nx-card"><p style="margin:0;color:var(--nx-muted);">No modifications were proposed for this resume.</p></div>
+    {% endfor %}
+
+    <!-- Apply Approved Changes to Create New Tailored Resume -->
+    <div class="nx-card" style="margin-top:20px;border-left:4px solid var(--nx-success);">
+      <h2 class="nx-card-title">Generate Final Tailored Resume Version ({{ approved_count }} Approved/Edited)</h2>
+      <p style="font-size:13.5px;color:var(--nx-muted);margin:0 0 14px;">
+        Applying approved/edited suggestions creates a <strong>new tailored resume</strong> saved in My Resumes and linked to <strong>{{ job.title }}</strong>. Your original resume remains untouched.
+      </p>
+      <form method="post" action="{{ url_for('tailoring.apply_changes', session_id=session.id) }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-form-group" style="margin-bottom:0;flex:1;min-width:240px;">
+          <label class="nx-label">New Tailored Resume Title</label>
+          <input class="nx-input" name="new_title" value="{{ original_resume.title }} — Tailored for {{ job.title }}">
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary">Create Tailored Resume Version</button>
+      </form>
+    </div>
+
+    {% if approval_history %}
+    <div class="nx-card" style="margin-top:16px;">
+      <h3 class="nx-card-title">Approval Audit History ({{ approval_history|length }})</h3>
+      {% for log in approval_history[:12] %}
+        <div style="padding:6px 0;border-bottom:1px solid var(--nx-border);font-size:12.5px;color:var(--nx-muted);display:flex;justify-content:space-between;gap:8px;">
+          <span><strong>{{ log.suggestion.section_title }}</strong> — {{ log.action|title }}</span>
+          <span>{{ log.decided_at.strftime('%Y-%m-%d %H:%M') }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="position:sticky;top:76px;">
+    <div style="font-size:12.5px;color:var(--nx-muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em;">
+      Live Preview of Approved Changes ({{ approved_count }} applied)
+    </div>
+    <script id="nx-tailoring-preview-data" type="application/json">{{ live_preview_snapshot|tojson }}</script>
+    <div id="nx-tailoring-live-preview" class="nx-resume-sheet"></div>
+  </div>
+</div>
+{% endblock %}

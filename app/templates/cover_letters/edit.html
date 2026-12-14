@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ letter.title }} — Cover Letter Studio — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">{{ letter.title }}</h1>
+    <p class="nx-page-subtitle">Tone: {{ letter.tone|title }} · v{{ letter.version_number }} {% if letter.is_demo_mode %}· <span class="nx-badge">Demo Draft</span>{% endif %}</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('cover_letters.export_pdf', letter_id=letter.id) }}" class="nx-btn nx-btn-primary nx-btn-sm">Download PDF</a>
+    <a href="{{ url_for('cover_letters.export_docx', letter_id=letter.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">Download DOCX</a>
+    <a href="{{ url_for('cover_letters.index') }}" class="nx-btn nx-btn-outline nx-btn-sm">All Cover Letters</a>
+  </div>
+</div>
+
+<div class="nx-card">
+  <form method="post" action="{{ url_for('cover_letters.edit_letter', letter_id=letter.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="nx-grid nx-grid-4">
+      <div class="nx-form-group"><label class="nx-label">Title</label><input class="nx-input" name="title" value="{{ letter.title }}" required></div>
+      <div class="nx-form-group"><label class="nx-label">Company Name</label><input class="nx-input" name="company_name" value="{{ letter.company_name }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Target Role</label><input class="nx-input" name="job_title" value="{{ letter.job_title }}"></div>
+      <div class="nx-form-group">
+        <label class="nx-label">Tone</label>
+        <select class="nx-select" name="tone">
+          {% for t in tones %}<option value="{{ t }}" {% if letter.tone == t %}selected{% endif %}>{{ t|title }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="nx-form-group">
+      <label class="nx-label">Cover Letter Content</label>
+      <textarea class="nx-textarea" name="content" style="min-height:360px;line-height:1.65;" required>{{ letter.content }}</textarea>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="submit" name="save_mode" value="update" class="nx-btn nx-btn-primary">Save Changes</button>
+      <button type="submit" name="save_mode" value="new_version" class="nx-btn nx-btn-navy">Save as New Version</button>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('cover_letters.delete_letter', letter_id=letter.id) }}" data-confirm="Delete this cover letter?" style="margin-top:12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm" style="color:var(--nx-error);">Delete Cover Letter</button>
+  </form>
+</div>
+{% endblock %}

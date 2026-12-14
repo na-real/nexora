@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create Account — NEXORA{% endblock %}
+
+{% block public_content %}
+<div class="nx-auth-page">
+  <div class="nx-auth-card">
+    <div style="text-align:center;margin-bottom:22px;">
+      <img src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="36" style="margin-bottom:10px;">
+      <h1 style="margin:0;font-size:21px;color:var(--nx-navy);">Create your NEXORA account</h1>
+      <p style="margin:4px 0 0;color:var(--nx-muted);font-size:14px;">Your Career. Your Next Chapter.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="nx-alert nx-alert-{{ 'error' if category == 'error' else 'success' }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-form-group">
+        <label class="nx-label" for="full_name">Full Name</label>
+        <input class="nx-input" type="text" id="full_name" name="full_name" value="{{ full_name or '' }}" required minlength="2" maxlength="150">
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label" for="email">Email Address</label>
+        <input class="nx-input" type="email" id="email" name="email" value="{{ email or '' }}" required>
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label" for="password">Password (min 8 characters)</label>
+        <input class="nx-input" type="password" id="password" name="password" required minlength="8">
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label" for="confirm_password">Confirm Password</label>
+        <input class="nx-input" type="password" id="confirm_password" name="confirm_password" required minlength="8">
+      </div>
+      <button type="submit" class="nx-btn nx-btn-primary" style="width:100%;">Create Account</button>
+    </form>
+
+    <p style="text-align:center;margin:18px 0 0;font-size:13.5px;color:var(--nx-muted);">
+      Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

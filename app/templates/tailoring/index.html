@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}AI Resume Tailoring — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Tailor Resume to a Job</h1>
+    <p class="nx-page-subtitle">Paste any job description to get side-by-side tailored edits in one step. Your original resume stays untouched.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2">
+  <div class="nx-card">
+    <h2 class="nx-card-title">1-Step Quick Tailor (Paste Job Description)</h2>
+    {% if resumes %}
+      <form method="post" action="{{ url_for('tailoring.quick_start_session') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-form-group">
+          <label class="nx-label">Select Resume to Tailor</label>
+          <select class="nx-select" name="resume_id" required>
+            {% for r in resumes %}
+              <option value="{{ r.id }}" {% if selected_resume_id == r.id %}selected{% endif %}>{{ r.title }} (v{{ r.current_version_number }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="nx-grid nx-grid-2">
+          <div class="nx-form-group">
+            <label class="nx-label">Job Title (optional)</label>
+            <input class="nx-input" name="title" placeholder="Auto-detected if blank">
+          </div>
+          <div class="nx-form-group">
+            <label class="nx-label">Company (optional)</label>
+            <input class="nx-input" name="company" placeholder="Optional">
+          </div>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Paste Job Description</label>
+          <textarea class="nx-textarea" name="raw_text" style="min-height:150px;" placeholder="Paste the job posting here (at least 20 characters)..." required></textarea>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary">Analyze &amp; Tailor Resume</button>
+      </form>
+    {% else %}
+      <div class="nx-empty">
+        <h3>Create a Resume First</h3>
+        <p>Create or upload a resume once, then paste any job description here to tailor it.</p>
+        <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-primary nx-btn-sm">Create or Upload Resume</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    {% if resumes and jobs %}
+    <div class="nx-card">
+      <h2 class="nx-card-title">Or Tailor Using a Saved Job</h2>
+      <form method="post" action="{{ url_for('tailoring.start_session') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-form-group">
+          <label class="nx-label">Base Resume</label>
+          <select class="nx-select" name="resume_id" required>
+            {% for r in resumes %}
+              <option value="{{ r.id }}" {% if selected_resume_id == r.id %}selected{% endif %}>{{ r.title }} (v{{ r.current_version_number }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Saved Job Description</label>
+          <select class="nx-select" name="job_id" required>
+            {% for j in jobs %}
+              <option value="{{ j.id }}">{{ j.title }}{% if j.company %} — {{ j.company }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-navy">Start Tailoring Session</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="nx-card">
+      <h2 class="nx-card-title">Recent Tailoring Sessions ({{ sessions|length }})</h2>
+      {% if sessions %}
+        {% for s in sessions %}
+        <div style="padding:10px 0;border-bottom:1px solid var(--nx-border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <a href="{{ url_for('tailoring.review_session', session_id=s.id) }}" style="font-weight:600;color:var(--nx-navy);">
+              {{ s.original_resume.title }} → {{ s.job_description.title }}
+            </a>
+            <div style="font-size:12px;color:var(--nx-muted);">
+              {{ s.suggestions|length }} suggestion(s) · {{ s.created_at.strftime('%Y-%m-%d %H:%M') }}
+            </div>
+          </div>
+          <span class="nx-badge {% if s.status == 'applied' %}nx-badge-success{% else %}nx-badge-warning{% endif %}">{{ s.status.replace('_', ' ').title() }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="nx-empty">
+          <h3>No tailoring sessions yet</h3>
+          <p>Paste a job description on the left to inspect tailored edits and skill match.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

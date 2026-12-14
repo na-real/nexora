@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Sign In — NEXORA{% endblock %}
+
+{% block public_content %}
+<div class="nx-auth-page">
+  <div class="nx-auth-card">
+    <div style="text-align:center;margin-bottom:22px;">
+      <img src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="36" style="margin-bottom:10px;">
+      <h1 style="margin:0;font-size:21px;color:var(--nx-navy);">Welcome back</h1>
+      <p style="margin:4px 0 0;color:var(--nx-muted);font-size:14px;">Sign in to continue to your career workspace</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="nx-alert nx-alert-{{ 'error' if category == 'error' else ('warning' if category == 'warning' else 'success') }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-form-group">
+        <label class="nx-label" for="email">Email Address</label>
+        <input class="nx-input" type="email" id="email" name="email" value="{{ email or '' }}" required autofocus>
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label" for="password">Password</label>
+        <input class="nx-input" type="password" id="password" name="password" required>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:13px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;color:var(--nx-muted);">
+          <input type="checkbox" name="remember"> Keep me signed in
+        </label>
+        <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+      </div>
+      <button type="submit" class="nx-btn nx-btn-primary" style="width:100%;">Sign In</button>
+    </form>
+
+    <p style="text-align:center;margin:18px 0 0;font-size:13.5px;color:var(--nx-muted);">
+      New to NEXORA? <a href="{{ url_for('auth.register') }}">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

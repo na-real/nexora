@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Cover Letter Studio — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Cover Letter Studio</h1>
+    <p class="nx-page-subtitle">Generate personalized cover letters grounded strictly in your verified profile and approved resumes.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Generate New Cover Letter</h2>
+    <form method="post" action="{{ url_for('cover_letters.generate') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-grid nx-grid-2">
+        <div class="nx-form-group"><label class="nx-label">Target Job Title</label><input class="nx-input" name="job_title" placeholder="e.g., Software Engineer"></div>
+        <div class="nx-form-group"><label class="nx-label">Company Name</label><input class="nx-input" name="company_name" placeholder="e.g., Acme Corp"></div>
+      </div>
+      <div class="nx-grid nx-grid-2">
+        <div class="nx-form-group">
+          <label class="nx-label">Base / Tailored Resume (optional)</label>
+          <select class="nx-select" name="resume_id">
+            <option value="">Use Verified Profile Only</option>
+            {% for r in resumes %}
+              <option value="{{ r.id }}">{{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Analyzed Job Description (optional)</label>
+          <select class="nx-select" name="job_id">
+            <option value="">None</option>
+            {% for j in jobs %}
+              <option value="{{ j.id }}">{{ j.title }}{% if j.company %} ({{ j.company }}){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="nx-grid nx-grid-2">
+        <div class="nx-form-group">
+          <label class="nx-label">Tone</label>
+          <select class="nx-select" name="tone">
+            {% for t in tones %}
+              <option value="{{ t }}">{{ t|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group"><label class="nx-label">Custom Document Title (optional)</label><input class="nx-input" name="title"></div>
+      </div>
+      <button type="submit" class="nx-btn nx-btn-primary">Generate Personalized Cover Letter</button>
+    </form>
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Saved Cover Letters ({{ letters|length }})</h2>
+    {% if letters %}
+      {% for cl in letters %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--nx-border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <a href="{{ url_for('cover_letters.edit_letter', letter_id=cl.id) }}" style="font-weight:600;color:var(--nx-navy);">{{ cl.title }}</a>
+          <div style="font-size:12px;color:var(--nx-muted);">{{ cl.company_name or 'General' }} · {{ cl.tone|title }} · v{{ cl.version_number }}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <a href="{{ url_for('cover_letters.edit_letter', letter_id=cl.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">Edit</a>
+          <a href="{{ url_for('cover_letters.export_pdf', letter_id=cl.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">PDF</a>
+          <a href="{{ url_for('cover_letters.export_docx', letter_id=cl.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">DOCX</a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="nx-empty">
+        <h3>No cover letters yet</h3>
+        <p>Use the generator on the left to create a tailored cover letter.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

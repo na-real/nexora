@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/nexora.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="nx-shell" id="nx-shell">
+  <aside class="nx-sidebar" aria-label="Primary Navigation">
+    <div class="nx-sidebar-header">
+      <a href="{{ url_for('main.dashboard') }}" class="nx-brand-full" style="display:inline-flex;align-items:center;">
+        <img src="{{ url_for('static', filename='images/nexora-logo-dark.svg') }}" alt="NEXORA" height="32">
+      </a>
+      <a href="{{ url_for('main.dashboard') }}" class="nx-brand-compact" aria-label="NEXORA Home">
+        <img src="{{ url_for('static', filename='images/favicon.svg') }}" alt="NEXORA" width="32" height="32">
+      </a>
+      <button type="button" class="nx-icon-btn nx-desktop-only" id="nx-sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <nav class="nx-sidebar-nav">
+      {% set ep = request.endpoint or '' %}
+      <div class="nx-nav-group">Workspace</div>
+      <a class="nx-nav-link {% if ep.startswith('main.') %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="nx-nav-label">Dashboard</span>
+      </a>
+      <a class="nx-nav-link {% if ep == 'resumes.builder' %}active{% endif %}" href="{{ url_for('resumes.builder') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="nx-nav-label">Resume Builder</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('resumes.') and ep != 'resumes.builder' %}active{% endif %}" href="{{ url_for('resumes.list_resumes') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="nx-nav-label">My Resumes</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('tailoring.') %}active{% endif %}" href="{{ url_for('tailoring.index') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span class="nx-nav-label">Tailor Resume</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('profile.') %}active{% endif %}" href="{{ url_for('profile.view_profile') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="nx-nav-label">Career Profile</span>
+      </a>
+
+      <div class="nx-nav-group">Career Tools</div>
+      <a class="nx-nav-link {% if ep.startswith('jobs.') %}active{% endif %}" href="{{ url_for('jobs.list_jobs') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="nx-nav-label">Job Analyzer</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('ats.') %}active{% endif %}" href="{{ url_for('ats.index') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span class="nx-nav-label">ATS Score</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('cover_letters.') %}active{% endif %}" href="{{ url_for('cover_letters.index') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span class="nx-nav-label">Cover Letters</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('skill_gaps.') %}active{% endif %}" href="{{ url_for('skill_gaps.index') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="nx-nav-label">Skill Gaps</span>
+      </a>
+      <a class="nx-nav-link {% if ep.startswith('applications.') %}active{% endif %}" href="{{ url_for('applications.index') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span class="nx-nav-label">Applications</span>
+      </a>
+
+      <div class="nx-nav-group">Account</div>
+      <a class="nx-nav-link {% if ep == 'auth.account_settings' %}active{% endif %}" href="{{ url_for('auth.account_settings') }}">
+        <svg class="nx-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="nx-nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <div class="nx-sidebar-footer">
+      <div class="nx-sidebar-footer-text" style="color:#94A3B8;margin-bottom:8px;">
+        Signed in as <strong style="color:#FFFFFF;">{{ current_user.full_name }}</strong>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm" style="width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);">
+          <span class="nx-nav-label">Sign Out</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="nx-main-wrap">
+    <header class="nx-topbar">
+      <div class="nx-topbar-left">
+        <button type="button" class="nx-icon-btn nx-mobile-only" id="nx-mobile-menu-btn" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span style="font-size:13px;color:var(--nx-muted);font-weight:500;">{{ app_tagline }}</span>
+      </div>
+      <div class="nx-topbar-right">
+        {% if demo_mode %}
+          <span class="nx-demo-banner" title="OPENAI_API_KEY is not set; deterministic local analysis is active.">Demo AI Mode Active</span>
+        {% else %}
+          <span class="nx-badge nx-badge-success">Live AI Connected</span>
+        {% endif %}
+        <a href="{{ url_for('profile.view_profile') }}" class="nx-btn nx-btn-outline nx-btn-sm">Profile ({{ current_user.profile_completion_percentage() }}%)</a>
+      </div>
+    </header>
+
+    <main class="nx-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="nx-alert nx-alert-{{ 'error' if category == 'error' else ('warning' if category == 'warning' else 'success') }}" role="alert">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/nexora.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Resume Builder — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-card" style="max-width:640px;margin:40px auto;text-align:center;padding:36px;">
+  <h1 class="nx-page-title">Start Building Your Resume</h1>
+  <p style="color:var(--nx-muted);margin:10px 0 22px;">Create your first resume from your verified career profile or upload an existing PDF/DOCX document.</p>
+  <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-primary">Create or Upload Resume</a>
+</div>
+{% endblock %}

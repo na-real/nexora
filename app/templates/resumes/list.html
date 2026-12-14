@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}My Resumes — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">My Resumes</h1>
+    <p class="nx-page-subtitle">Create base resumes from your verified profile, import PDF/DOCX files, and manage tailored versions.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2" style="margin-bottom:22px;">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Create New Resume</h2>
+    <form method="post" action="{{ url_for('resumes.create_new_resume') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-form-group">
+        <label class="nx-label">Resume Title</label>
+        <input class="nx-input" name="title" placeholder="e.g., Software Engineer Base Resume" required>
+      </div>
+      <div class="nx-grid nx-grid-2">
+        <div class="nx-form-group">
+          <label class="nx-label">Template</label>
+          <select class="nx-select" name="template_key">
+            {% for key, meta in templates.items() %}
+              <option value="{{ key }}">{{ meta.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Starting Data</label>
+          <select class="nx-select" name="source_mode">
+            <option value="profile">Populate from Verified Profile</option>
+            <option value="blank">Start from Blank Sections</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="nx-btn nx-btn-primary">Create & Open Builder</button>
+    </form>
+  </div>
+
+  <div class="nx-card" id="upload-resume">
+    <h2 class="nx-card-title">Upload & Extract Existing Resume</h2>
+    <form method="post" action="{{ url_for('resumes.import_resume') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-form-group">
+        <label class="nx-label">Select PDF or DOCX File (max 5 MB)</label>
+        <input class="nx-input" type="file" name="resume_file" accept=".pdf,.docx" required>
+      </div>
+      <div class="nx-grid nx-grid-2">
+        <div class="nx-form-group">
+          <label class="nx-label">Resume Title (optional)</label>
+          <input class="nx-input" name="title" placeholder="Imported Resume">
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Target Template</label>
+          <select class="nx-select" name="template_key">
+            {% for key, meta in templates.items() %}
+              <option value="{{ key }}">{{ meta.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="nx-btn nx-btn-navy">Upload & Extract</button>
+    </form>
+  </div>
+</div>
+
+<div class="nx-card">
+  <h2 class="nx-card-title">Saved Resumes ({{ resumes|length }})</h2>
+  {% if resumes %}
+  <div class="nx-table-wrap">
+    <table class="nx-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Template</th>
+          <th>Version</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resumes %}
+        <tr>
+          <td>
+            <a href="{{ url_for('resumes.builder', resume_id=r.id) }}" style="font-weight:600;color:var(--nx-navy);">{{ r.title }}</a>
+            {% if r.target_job %}
+              <div style="font-size:12px;color:var(--nx-muted);">Target: {{ r.target_job.title }}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.is_tailored %}<span class="nx-badge nx-badge-success">Tailored</span>{% else %}<span class="nx-badge nx-badge-neutral">{{ r.source_type|title }}</span>{% endif %}
+          </td>
+          <td>{{ templates.get(r.template_key, {}).get('label', r.template_key) }}</td>
+          <td>v{{ r.current_version_number }}</td>
+          <td>{{ r.updated_at.strftime('%Y-%m-%d') }}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <a href="{{ url_for('resumes.builder', resume_id=r.id) }}" class="nx-btn nx-btn-primary nx-btn-sm">Edit</a>
+              <a href="{{ url_for('resumes.export_pdf', resume_id=r.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">PDF</a>
+              <a href="{{ url_for('resumes.export_docx', resume_id=r.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">DOCX</a>
+              <details class="nx-more-menu">
+                <summary class="nx-btn nx-btn-outline nx-btn-sm">⋯</summary>
+                <div class="nx-more-dropdown" style="min-width:220px;padding:8px;">
+                  <form method="post" action="{{ url_for('resumes.rename_resume', resume_id=r.id) }}" style="display:flex;gap:6px;margin-bottom:6px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input class="nx-input" name="title" value="{{ r.title }}" aria-label="New title" style="padding:5px 8px;font-size:12.5px;">
+                    <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Rename</button>
+                  </form>
+                  <form method="post" action="{{ url_for('resumes.duplicate_resume_route', resume_id=r.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="nx-more-item">Duplicate</button>
+                  </form>
+                  <form method="post" action="{{ url_for('resumes.delete_resume', resume_id=r.id) }}" data-confirm="Delete this resume permanently?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="nx-more-item" style="color:var(--nx-error);">Delete</button>
+                  </form>
+                </div>
+              </details>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="nx-empty">
+      <h3>No resumes saved yet</h3>
+      <p>Use one of the forms above to create a resume from your profile or upload an existing file.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }} — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-card" style="max-width:560px;margin:40px auto;text-align:center;padding:36px;">
+  <span class="nx-badge nx-badge-error" style="margin-bottom:10px;">Error {{ code }}</span>
+  <h1 style="margin:0 0 10px;color:var(--nx-navy);font-size:24px;">{{ title }}</h1>
+  <p style="color:var(--nx-muted);margin:0 0 22px;">{{ message }}</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    {% if back_url %}<a href="{{ back_url }}" class="nx-btn nx-btn-outline">Go Back &amp; Refresh</a>{% endif %}
+    <a href="{{ url_for('main.dashboard') }}" class="nx-btn nx-btn-primary">Return to Dashboard</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="nx-auth-page">
+  <div class="nx-auth-card" style="text-align:center;">
+    <span class="nx-badge nx-badge-error" style="margin-bottom:10px;">Error {{ code }}</span>
+    <h1 style="margin:0 0 10px;color:var(--nx-navy);font-size:22px;">{{ title }}</h1>
+    <p style="color:var(--nx-muted);margin:0 0 20px;">{{ message }}</p>
+    <a href="{{ url_for('main.index') }}" class="nx-btn nx-btn-primary">Go Home</a>
+  </div>
+</div>
+{% endblock %}

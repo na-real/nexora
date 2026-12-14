@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap Analysis & Roadmap — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Skill Gap Analysis & Learning Roadmap</h1>
+    <p class="nx-page-subtitle">Compare your verified profile skills with job requirements. Missing skills only join your profile after explicit confirmation.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Analyze Skill Gaps for a Job</h2>
+    {% if jobs %}
+      <form method="post" action="{{ url_for('skill_gaps.analyze') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-form-group">
+          <label class="nx-label">Target Analyzed Job</label>
+          <select class="nx-select" name="job_id" required>
+            {% for j in jobs %}
+              <option value="{{ j.id }}">{{ j.title }}{% if j.company %} — {{ j.company }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary">Run Skill Gap Analysis</button>
+      </form>
+    {% else %}
+      <div class="nx-empty">
+        <h3>Analyze a Job Description first</h3>
+        <a href="{{ url_for('jobs.list_jobs') }}" class="nx-btn nx-btn-primary nx-btn-sm">Analyze Job</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Confirm Existing Skill Into Verified Profile</h2>
+    <p style="font-size:13px;color:var(--nx-muted);margin:0 0 10px;">If you already possess a listed skill, confirm it here with supporting evidence.</p>
+    <form method="post" action="{{ url_for('skill_gaps.confirm_skill') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="nx-grid nx-grid-2">
+        <div class="nx-form-group"><label class="nx-label">Skill Name</label><input class="nx-input" name="skill_name" required placeholder="e.g., Docker"></div>
+        <div class="nx-form-group">
+          <label class="nx-label">Proficiency</label>
+          <select class="nx-select" name="proficiency">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+      <div class="nx-form-group"><label class="nx-label">Supporting Project / Experience Evidence</label><input class="nx-input" name="supporting_evidence" placeholder="e.g., Containerized Flask API in capstone project"></div>
+      <button type="submit" class="nx-btn nx-btn-success nx-btn-sm">Confirm Verified Skill</button>
+    </form>
+  </div>
+</div>
+
+{% if active_report %}
+<div class="nx-card" style="margin-bottom:20px;">
+  <h2 class="nx-card-title">Latest Report — {{ active_report.job_description.title }}</h2>
+  <div class="nx-grid nx-grid-4">
+    <div>
+      <strong style="font-size:13px;color:var(--nx-success);">Matched Verified Skills</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in active_report.matched_skills %}<span class="nx-badge nx-badge-success">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None</span>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <strong style="font-size:13px;color:var(--nx-error);">Missing Mandatory</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in active_report.missing_mandatory_skills %}<span class="nx-badge nx-badge-error">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None</span>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <strong style="font-size:13px;color:var(--nx-warning);">Missing Preferred</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in active_report.missing_preferred_skills %}<span class="nx-badge nx-badge-warning">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None</span>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <strong style="font-size:13px;color:var(--nx-navy);">Existing Additional Skills</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in active_report.existing_additional_skills %}<span class="nx-badge nx-badge-neutral">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="nx-card">
+  <h2 class="nx-card-title">Learning Roadmap ({{ roadmap|length }})</h2>
+  {% if roadmap %}
+  <div class="nx-table-wrap">
+    <table class="nx-table">
+      <thead>
+        <tr>
+          <th>Skill</th>
+          <th>Priority</th>
+          <th>Context</th>
+          <th>Progress Status</th>
+          <th>Verified?</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in roadmap %}
+        <tr>
+          <td><strong>{{ item.skill_name }}</strong></td>
+          <td><span class="nx-badge {% if item.priority == 'high' %}nx-badge-error{% elif item.priority == 'medium' %}nx-badge-warning{% else %}nx-badge-neutral{% endif %}">{{ item.priority|title }}</span></td>
+          <td style="font-size:13px;color:var(--nx-muted);">{{ item.resource_hint }}</td>
+          <td>
+            <form method="post" action="{{ url_for('skill_gaps.update_learning_status', item_id=item.id) }}" style="display:flex;gap:6px;align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select class="nx-select" name="status" style="width:auto;padding:5px 8px;font-size:13px;">
+                {% for st in statuses %}
+                  <option value="{{ st }}" {% if item.status == st %}selected{% endif %}>{{ st.replace('_', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Update</button>
+            </form>
+          </td>
+          <td>
+            {% if item.confirmed_for_profile %}
+              <span class="nx-badge nx-badge-success">Confirmed in Profile</span>
+            {% else %}
+              <span class="nx-badge nx-badge-neutral">Learning Only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="nx-empty">
+      <h3>Your learning roadmap is empty</h3>
+      <p>Run a skill gap analysis against a target job to populate prioritized learning goals.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

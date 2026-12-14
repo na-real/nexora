@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — Job Analysis — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">{{ job.title }}{% if job.company %} at {{ job.company }}{% endif %}</h1>
+    <p class="nx-page-subtitle">
+      Source: {{ job.source_type|upper }} {% if analysis and analysis.user_edited %}· <span class="nx-badge nx-badge-success">User Refined</span>{% endif %}
+      {% if analysis and analysis.is_demo_mode %}· <span class="nx-badge">Demo Extraction</span>{% endif %}
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    {% if resumes %}
+      <form method="post" action="{{ url_for('tailoring.start_session') }}" style="display:inline-flex;gap:6px;align-items:center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="job_id" value="{{ job.id }}">
+        <select class="nx-select" name="resume_id" style="width:auto;padding:5px 8px;font-size:13px;" aria-label="Resume to tailor">
+          {% for r in resumes %}<option value="{{ r.id }}">{{ r.title }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Tailor Resume Now</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-primary nx-btn-sm">Create Resume to Tailor</a>
+    {% endif %}
+    <form method="post" action="{{ url_for('skill_gaps.analyze') }}" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="job_id" value="{{ job.id }}">
+      <button type="submit" class="nx-btn nx-btn-navy nx-btn-sm">Run Skill Gap Check</button>
+    </form>
+    <a href="{{ url_for('jobs.list_jobs') }}" class="nx-btn nx-btn-outline nx-btn-sm">All Jobs</a>
+  </div>
+</div>
+
+{% if analysis %}
+<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Mandatory vs. Preferred Qualifications</h2>
+    <div style="margin-bottom:14px;">
+      <strong style="font-size:13px;color:var(--nx-navy);">Mandatory / Required Skills</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in analysis.required_skills %}<span class="nx-badge nx-badge-error">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None extracted</span>{% endfor %}
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <strong style="font-size:13px;color:var(--nx-navy);">Preferred / Nice-to-Have Skills</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in analysis.preferred_skills %}<span class="nx-badge nx-badge-warning">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None extracted</span>{% endfor %}
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <strong style="font-size:13px;color:var(--nx-navy);">Tools & Technologies</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in analysis.tools_technologies %}<span class="nx-badge">{{ s }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None extracted</span>{% endfor %}
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <strong style="font-size:13px;color:var(--nx-navy);">Soft Skills & Keywords</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for s in analysis.soft_skills %}<span class="nx-badge nx-badge-neutral">{{ s }}</span>{% endfor %}
+        {% for k in analysis.important_keywords if k not in analysis.soft_skills %}<span class="nx-badge">{{ k }}</span>{% endfor %}
+      </div>
+    </div>
+    {% if analysis.certifications %}
+    <div>
+      <strong style="font-size:13px;color:var(--nx-navy);">Certifications</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        {% for c in analysis.certifications %}<span class="nx-badge nx-badge-success">{{ c }}</span>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Role Summary & Responsibilities</h2>
+    <p style="margin:0 0 8px;"><strong>Required Experience:</strong> {{ analysis.required_experience or 'Not specified' }}</p>
+    <p style="margin:0 0 12px;"><strong>Education:</strong> {{ analysis.education_requirements or 'Not specified' }}</p>
+    <strong style="font-size:13px;color:var(--nx-navy);">Key Responsibilities</strong>
+    <ul style="margin:6px 0 0 18px;padding:0;font-size:13.5px;">
+      {% for resp in analysis.responsibilities %}
+        <li style="margin-bottom:4px;">{{ resp }}</li>
+      {% else %}
+        <li style="color:var(--nx-muted);">No bulleted responsibilities extracted.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<details class="nx-card" style="margin-bottom:14px;">
+  <summary style="cursor:pointer;font-weight:600;color:var(--nx-navy);">Edit &amp; Correct Extracted Skills / Details</summary>
+  <form method="post" action="{{ url_for('jobs.update_analysis_route', job_id=job.id) }}" style="margin-top:14px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="nx-grid nx-grid-2">
+      <div class="nx-form-group"><label class="nx-label">Extracted Title</label><input class="nx-input" name="extracted_title" value="{{ analysis.extracted_title }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Extracted Company</label><input class="nx-input" name="extracted_company" value="{{ analysis.extracted_company }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Required Skills (comma-separated)</label><input class="nx-input" name="required_skills" value="{{ analysis.required_skills|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Preferred Skills (comma-separated)</label><input class="nx-input" name="preferred_skills" value="{{ analysis.preferred_skills|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Technical Skills (comma-separated)</label><input class="nx-input" name="technical_skills" value="{{ analysis.technical_skills|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Soft Skills (comma-separated)</label><input class="nx-input" name="soft_skills" value="{{ analysis.soft_skills|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Tools & Technologies (comma-separated)</label><input class="nx-input" name="tools_technologies" value="{{ analysis.tools_technologies|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Certifications (comma-separated)</label><input class="nx-input" name="certifications" value="{{ analysis.certifications|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Important Keywords (comma-separated)</label><input class="nx-input" name="important_keywords" value="{{ analysis.important_keywords|join(', ') }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Required Experience</label><input class="nx-input" name="required_experience" value="{{ analysis.required_experience }}"></div>
+      <div class="nx-form-group"><label class="nx-label">Education Requirements</label><input class="nx-input" name="education_requirements" value="{{ analysis.education_requirements }}"></div>
+    </div>
+    <div class="nx-form-group">
+      <label class="nx-label">Responsibilities (one per line)</label>
+      <textarea class="nx-textarea" name="responsibilities">{{ analysis.responsibilities|join('\n') }}</textarea>
+    </div>
+    <button type="submit" class="nx-btn nx-btn-primary">Save Corrected Analysis</button>
+  </form>
+</details>
+
+<details class="nx-card">
+  <summary style="cursor:pointer;font-weight:600;color:var(--nx-navy);">Original Job Description Text (Edit &amp; Re-Analyze)</summary>
+  <form method="post" action="{{ url_for('jobs.reanalyze_job_route', job_id=job.id) }}" style="margin-top:14px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="nx-form-group">
+      <textarea class="nx-textarea" name="raw_text" style="min-height:160px;">{{ job.raw_text }}</textarea>
+    </div>
+    <button type="submit" class="nx-btn nx-btn-outline">Re-Run Requirement Extraction</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

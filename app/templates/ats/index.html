@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}ATS Compatibility Analyzer — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">ATS Resume Compatibility Analyzer</h1>
+    <p class="nx-page-subtitle">Deterministic structure, readability, and keyword matching scores (estimated compatibility — never guaranteed).</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Run New ATS Check</h2>
+    {% if resumes %}
+      <form method="post" action="{{ url_for('ats.analyze') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-form-group">
+          <label class="nx-label">Select Resume</label>
+          <select class="nx-select" name="resume_id" required>
+            {% for r in resumes %}
+              <option value="{{ r.id }}">{{ r.title }} (v{{ r.current_version_number }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Target Job Description (optional for keyword match)</label>
+          <select class="nx-select" name="job_id">
+            <option value="">General ATS Structure Check</option>
+            {% for j in jobs %}
+              <option value="{{ j.id }}">{{ j.title }}{% if j.company %} — {{ j.company }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="nx-btn nx-btn-primary">Calculate Estimated ATS Score</button>
+      </form>
+    {% else %}
+      <div class="nx-empty">
+        <h3>Create a resume first</h3>
+        <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-primary nx-btn-sm">Go to My Resumes</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Recent ATS Reports ({{ analyses|length }})</h2>
+    {% for rep in analyses[:6] %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--nx-border);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <a href="{{ url_for('ats.view_report', report_id=rep.id) }}" style="font-weight:600;color:var(--nx-navy);">{{ rep.resume.title }}</a>
+          <div style="font-size:12px;color:var(--nx-muted);">
+            {% if rep.job_description %}vs. {{ rep.job_description.title }}{% else %}General Check{% endif %} · {{ rep.created_at.strftime('%Y-%m-%d %H:%M') }}
+          </div>
+        </div>
+        <span class="nx-badge {% if rep.overall_score >= 75 %}nx-badge-success{% elif rep.overall_score >= 55 %}nx-badge-warning{% else %}nx-badge-error{% endif %}">
+          Est. {{ rep.overall_score }}/100
+        </span>
+      </div>
+    {% else %}
+      <p style="color:var(--nx-muted);font-size:13.5px;">No ATS reports generated yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% if active_report %}
+<div class="nx-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+    <h2 class="nx-card-title" style="margin:0;">Estimated Report: {{ active_report.resume.title }}</h2>
+    <span class="nx-badge">Estimated Compatibility Only</span>
+  </div>
+
+  <div class="nx-grid nx-grid-4" style="margin-bottom:18px;">
+    <div class="nx-stat-card"><div class="nx-stat-label">Estimated Overall</div><div class="nx-stat-value">{{ active_report.overall_score }}/100</div></div>
+    <div class="nx-stat-card"><div class="nx-stat-label">Keyword Match</div><div class="nx-stat-value">{{ active_report.keyword_match_pct }}%</div></div>
+    <div class="nx-stat-card"><div class="nx-stat-label">Skills Match</div><div class="nx-stat-value">{{ active_report.skills_match_pct }}%</div></div>
+    <div class="nx-stat-card"><div class="nx-stat-label">Structure & Readability</div><div class="nx-stat-value">{{ active_report.structure_score }}%</div></div>
+  </div>
+
+  <div class="nx-alert nx-alert-warning">{{ active_report.score_explanation }}</div>
+
+  <div class="nx-grid nx-grid-2">
+    <div>
+      <h3 style="font-size:15px;color:var(--nx-navy);">Matched Keywords</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        {% for k in active_report.matched_keywords %}<span class="nx-badge nx-badge-success">{{ k }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None / No JD selected</span>{% endfor %}
+      </div>
+      <h3 style="font-size:15px;color:var(--nx-navy);">Missing Keywords</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        {% for k in active_report.missing_keywords %}<span class="nx-badge nx-badge-error">{{ k }}</span>{% else %}<span style="color:var(--nx-muted);font-size:13px;">None detected</span>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:15px;color:var(--nx-navy);">Formatting Warnings & Suggestions</h3>
+      <ul style="margin:0;padding-left:18px;font-size:13.5px;">
+        {% for w in active_report.formatting_warnings %}<li style="color:var(--nx-error);margin-bottom:4px;">{{ w }}</li>{% endfor %}
+        {% for s in active_report.suggestions %}<li style="margin-bottom:4px;">{{ s }}</li>{% endfor %}
+      </ul>
+      {% if active_report.ai_feedback %}
+        <p style="font-size:13.5px;color:var(--nx-muted);margin-top:10px;"><strong>Summary:</strong> {{ active_report.ai_feedback }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

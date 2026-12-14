@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Job Application Tracker — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Job Application Tracker</h1>
+    <p class="nx-page-subtitle">Track applications, attached tailored documents, deadlines, and real-time pipeline statistics.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-4" style="margin-bottom:20px;">
+  <div class="nx-stat-card"><div class="nx-stat-label">Total Applications</div><div class="nx-stat-value">{{ stats.total }}</div></div>
+  <div class="nx-stat-card"><div class="nx-stat-label">Submitted</div><div class="nx-stat-value">{{ stats.submitted }}</div></div>
+  <div class="nx-stat-card"><div class="nx-stat-label">Interviews</div><div class="nx-stat-value">{{ stats.interviews }}</div></div>
+  <div class="nx-stat-card"><div class="nx-stat-label">Offers / Rejections</div><div class="nx-stat-value">{{ stats.offers }} / {{ stats.rejected }}</div></div>
+</div>
+
+<div class="nx-card" style="margin-bottom:20px;">
+  <h2 class="nx-card-title">Add Job Application</h2>
+  <form method="post" action="{{ url_for('applications.create_application') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="nx-grid nx-grid-4">
+      <div class="nx-form-group"><label class="nx-label">Company</label><input class="nx-input" name="company" required></div>
+      <div class="nx-form-group"><label class="nx-label">Job Title</label><input class="nx-input" name="job_title" required></div>
+      <div class="nx-form-group">
+        <label class="nx-label">Status</label>
+        <select class="nx-select" name="status">
+          {% for st in statuses %}
+            <option value="{{ st }}">{{ st|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="nx-form-group"><label class="nx-label">Notes</label><input class="nx-input" name="notes" placeholder="Referral, link, interview notes..."></div>
+    </div>
+    <details style="margin-bottom:14px;">
+      <summary style="cursor:pointer;font-size:13px;color:var(--nx-blue);font-weight:600;">+ Dates &amp; Linked Documents (optional)</summary>
+      <div class="nx-grid nx-grid-4" style="margin-top:12px;">
+        <div class="nx-form-group"><label class="nx-label">Applied Date</label><input class="nx-input" type="date" name="applied_date"></div>
+        <div class="nx-form-group"><label class="nx-label">Deadline</label><input class="nx-input" type="date" name="deadline_date"></div>
+        <div class="nx-form-group">
+          <label class="nx-label">Attached Resume</label>
+          <select class="nx-select" name="resume_id">
+            <option value="">None</option>
+            {% for r in resumes %}<option value="{{ r.id }}">{{ r.title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group">
+          <label class="nx-label">Attached Cover Letter</label>
+          <select class="nx-select" name="cover_letter_id">
+            <option value="">None</option>
+            {% for cl in cover_letters %}<option value="{{ cl.id }}">{{ cl.title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="nx-form-group" style="margin-bottom:0;">
+          <label class="nx-label">Linked Job Description</label>
+          <select class="nx-select" name="job_description_id">
+            <option value="">None</option>
+            {% for j in jobs %}<option value="{{ j.id }}">{{ j.title }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </details>
+    <button type="submit" class="nx-btn nx-btn-primary">Save Application</button>
+  </form>
+</div>
+
+<div class="nx-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+    <h2 class="nx-card-title" style="margin:0;">Applications ({{ applications|length }})</h2>
+    <form method="get" style="display:flex;gap:8px;align-items:center;">
+      <select class="nx-select" name="status" style="width:auto;padding:6px 10px;font-size:13px;">
+        <option value="">All Statuses</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st|title }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Filter</button>
+    </form>
+  </div>
+
+  {% if applications %}
+  <div class="nx-table-wrap">
+    <table class="nx-table">
+      <thead>
+        <tr>
+          <th>Role & Company</th>
+          <th>Attached Docs</th>
+          <th>Dates</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>
+            <strong>{{ app.job_title }}</strong>
+            <div style="font-size:12.5px;color:var(--nx-muted);">{{ app.company }}</div>
+          </td>
+          <td style="font-size:12.5px;">
+            {% if app.resume %}<div>Resume: {{ app.resume.title }}</div>{% endif %}
+            {% if app.cover_letter %}<div>CL: {{ app.cover_letter.title }}</div>{% endif %}
+          </td>
+          <td style="font-size:12.5px;color:var(--nx-muted);">
+            {% if app.applied_date %}Applied: {{ app.applied_date }}{% endif %}
+            {% if app.deadline_date %}<div>Due: {{ app.deadline_date }}</div>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('applications.update_application', app_id=app.id) }}" style="display:flex;gap:6px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select class="nx-select" name="status" style="width:auto;padding:5px 8px;font-size:13px;">
+                {% for st in statuses %}
+                  <option value="{{ st }}" {% if app.status == st %}selected{% endif %}>{{ st|title }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Save</button>
+            </form>
+          </td>
+          <td style="font-size:13px;max-width:220px;">{{ app.notes }}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <details>
+                <summary class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:pointer;">Edit</summary>
+                <form method="post" action="{{ url_for('applications.update_application', app_id=app.id) }}" style="margin-top:8px;min-width:240px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="nx-form-group"><label class="nx-label">Company</label><input class="nx-input" name="company" value="{{ app.company }}" required></div>
+                  <div class="nx-form-group"><label class="nx-label">Job Title</label><input class="nx-input" name="job_title" value="{{ app.job_title }}" required></div>
+                  <div class="nx-form-group"><label class="nx-label">Applied Date</label><input class="nx-input" type="date" name="applied_date" value="{{ app.applied_date or '' }}"></div>
+                  <div class="nx-form-group"><label class="nx-label">Deadline</label><input class="nx-input" type="date" name="deadline_date" value="{{ app.deadline_date or '' }}"></div>
+                  <div class="nx-form-group">
+                    <label class="nx-label">Resume</label>
+                    <select class="nx-select" name="resume_id">
+                      <option value="">None</option>
+                      {% for r in resumes %}<option value="{{ r.id }}" {% if app.resume_id == r.id %}selected{% endif %}>{{ r.title }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <div class="nx-form-group">
+                    <label class="nx-label">Cover Letter</label>
+                    <select class="nx-select" name="cover_letter_id">
+                      <option value="">None</option>
+                      {% for cl in cover_letters %}<option value="{{ cl.id }}" {% if app.cover_letter_id == cl.id %}selected{% endif %}>{{ cl.title }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <div class="nx-form-group"><label class="nx-label">Notes</label><input class="nx-input" name="notes" value="{{ app.notes }}"></div>
+                  <button type="submit" class="nx-btn nx-btn-primary nx-btn-sm">Save</button>
+                </form>
+              </details>
+              <form method="post" action="{{ url_for('applications.delete_application', app_id=app.id) }}" data-confirm="Delete this application?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm" style="color:var(--nx-error);">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="nx-empty">
+      <h3>No applications recorded</h3>
+      <p>Use the form above to track your job applications and attach tailored documents.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% if monthly_activity %}
+<div class="nx-card" style="margin-top:20px;">
+  <h2 class="nx-card-title">Application Activity Over Time</h2>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;">
+    {% for month, count in monthly_activity %}
+      <div class="nx-stat-card" style="min-width:140px;padding:12px 16px;">
+        <div class="nx-stat-label">{{ month }}</div>
+        <div class="nx-stat-value" style="font-size:22px;">{{ count }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

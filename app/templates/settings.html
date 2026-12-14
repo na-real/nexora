@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Account Settings — NEXORA{% endblock %}
+
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1 class="nx-page-title">Account Settings</h1>
+    <p class="nx-page-subtitle">Manage your credentials, security preferences, and AI runtime configuration.</p>
+  </div>
+</div>
+
+<div class="nx-grid nx-grid-2">
+  <div class="nx-card">
+    <h2 class="nx-card-title">Account Details</h2>
+    <form method="post" action="{{ url_for('auth.account_settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update_account">
+      <div class="nx-form-group">
+        <label class="nx-label">Full Name</label>
+        <input class="nx-input" name="full_name" value="{{ current_user.full_name }}" required>
+      </div>
+      <div class="nx-form-group">
+        <label class="nx-label">Email Address</label>
+        <input class="nx-input" value="{{ current_user.email }}" disabled>
+      </div>
+      <button type="submit" class="nx-btn nx-btn-primary">Update Account</button>
+    </form>
+  </div>
+
+  <div class="nx-card">
+    <h2 class="nx-card-title">Change Password</h2>
+    <form method="post" action="{{ url_for('auth.account_settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="change_password">
+      <div class="nx-form-group"><label class="nx-label">Current Password</label><input class="nx-input" type="password" name="current_password" required></div>
+      <div class="nx-form-group"><label class="nx-label">New Password (min 8 chars)</label><input class="nx-input" type="password" name="new_password" required minlength="8"></div>
+      <div class="nx-form-group"><label class="nx-label">Confirm New Password</label><input class="nx-input" type="password" name="confirm_password" required minlength="8"></div>
+      <button type="submit" class="nx-btn nx-btn-navy">Change Password</button>
+    </form>
+  </div>
+</div>
+
+<div class="nx-card" style="margin-top:20px;">
+  <h2 class="nx-card-title">AI Integration Status</h2>
+  <p style="margin:0 0 8px;color:var(--nx-muted);">Configured Model: <code>{{ ai_model }}</code></p>
+  {% if demo_mode %}
+    <div class="nx-alert nx-alert-warning" style="margin:0;">
+      <strong>Demo Mode Active:</strong> <code>OPENAI_API_KEY</code> is not configured in your environment. NEXORA is using deterministic local analysis so all workflows remain testable without live API charges. Add your API key to <code>.env</code> to enable live OpenAI structured intelligence.
+    </div>
+  {% else %}
+    <div class="nx-alert nx-alert-success" style="margin:0;">
+      <strong>OpenAI SDK Connected:</strong> Live structured JSON responses enabled.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

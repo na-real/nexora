@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} — Resume Builder — NEXORA{% endblock %}
+
+{% block content %}
+<div id="nx-resume-builder" data-save-url="{{ url_for('resumes.save_resume_api', resume_id=resume.id) }}">
+  <script id="nx-resume-initial-data" type="application/json">{{ snapshot|tojson }}</script>
+
+  <div class="nx-page-header" style="margin-bottom:14px;">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1 class="nx-page-title">Resume Builder</h1>
+        <span id="nx-save-status" class="nx-badge nx-badge-success">Saved (v{{ resume.current_version_number }})</span>
+        {% if resume.is_tailored %}<span class="nx-badge">Tailored Copy</span>{% endif %}
+        {% if all_resumes and all_resumes|length > 1 %}
+          <select class="nx-select" style="width:auto;padding:5px 10px;font-size:13px;" aria-label="Switch resume" onchange="if (this.value) window.location.href = this.value;">
+            {% for r in all_resumes %}
+              <option value="{{ url_for('resumes.builder', resume_id=r.id) }}" {% if r.id == resume.id %}selected{% endif %}>
+                {{ r.title }} (v{{ r.current_version_number }})
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+      </div>
+      <p class="nx-page-subtitle">Click any section on the left to edit, pick an Overleaf-style layout, and download PDF/DOCX anytime. Changes auto-save.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <a href="{{ url_for('resumes.export_pdf', resume_id=resume.id) }}" class="nx-btn nx-btn-primary nx-btn-sm">Download PDF</a>
+      <a href="{{ url_for('resumes.export_docx', resume_id=resume.id) }}" class="nx-btn nx-btn-outline nx-btn-sm">Download DOCX</a>
+      <a href="{{ url_for('tailoring.index', resume_id=resume.id) }}" class="nx-btn nx-btn-navy nx-btn-sm">Tailor for a Job</a>
+      <details class="nx-more-menu">
+        <summary class="nx-btn nx-btn-outline nx-btn-sm">More ▾</summary>
+        <div class="nx-more-dropdown">
+          <button type="button" id="nx-manual-save-btn" class="nx-more-item">Save Now</button>
+          <button type="button" id="nx-save-version-btn" class="nx-more-item">Save Version Snapshot</button>
+          <form method="post" action="{{ url_for('resumes.sync_from_profile', resume_id=resume.id) }}" data-confirm="Refresh sections from your Verified Career Profile? A new version snapshot will be saved.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="nx-more-item">Sync from Profile</button>
+          </form>
+          <a href="{{ url_for('resumes.compare_versions', resume_id=resume.id) }}" class="nx-more-item">Compare Versions</a>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Sleek Overleaf Template & Format Strip -->
+  <div style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px;">
+    <div class="nx-template-strip" id="nx-template-strip">
+      {% for key, meta in templates.items() %}
+        <button type="button" class="nx-tpl-pill {% if resume.template_key == key %}active{% endif %}" data-template-pick="{{ key }}" title="{{ meta.description }}">
+          <span class="nx-tpl-pill-title">{{ meta.label }}</span>
+        </button>
+      {% endfor %}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:220px;">
+        <label class="nx-label" for="nx-resume-title" style="margin:0;font-size:12.5px;color:var(--nx-muted);">Title</label>
+        <input class="nx-input" id="nx-resume-title" value="{{ resume.title }}" style="max-width:300px;padding:6px 10px;font-size:13px;">
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label class="nx-label" for="nx-font-size-select" style="margin:0;font-size:12.5px;color:var(--nx-muted);">Font</label>
+          <select class="nx-select" id="nx-font-size-select" style="width:auto;padding:5px 9px;font-size:13px;">
+            <option value="small" {% if resume.font_size == 'small' %}selected{% endif %}>Small</option>
+            <option value="medium" {% if resume.font_size == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="large" {% if resume.font_size == 'large' %}selected{% endif %}>Large</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label class="nx-label" for="nx-spacing-select" style="margin:0;font-size:12.5px;color:var(--nx-muted);">Spacing</label>
+          <select class="nx-select" id="nx-spacing-select" style="width:auto;padding:5px 9px;font-size:13px;">
+            <option value="compact" {% if resume.spacing == 'compact' %}selected{% endif %}>Compact</option>
+            <option value="comfortable" {% if resume.spacing == 'comfortable' %}selected{% endif %}>Comfortable</option>
+            <option value="spacious" {% if resume.spacing == 'spacious' %}selected{% endif %}>Spacious</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <select class="nx-select" id="nx-template-select" style="display:none;" aria-label="Template">
+      {% for key, meta in templates.items() %}
+        <option value="{{ key }}" {% if resume.template_key == key %}selected{% endif %}>{{ meta.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="nx-builder-layout">
+    <div>
+      <div id="nx-section-pills" class="nx-section-pills"></div>
+      <div id="nx-sections-editor"></div>
+
+      <details class="nx-card" style="margin-top:14px;padding:14px 16px;">
+        <summary style="cursor:pointer;font-weight:600;color:var(--nx-navy);font-size:14px;">
+          Version History ({{ versions|length }})
+        </summary>
+        <div style="margin-top:10px;">
+          {% for ver in versions %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--nx-border);gap:10px;">
+              <div>
+                <strong>v{{ ver.version_number }} — {{ ver.label }}</strong>
+                <div style="font-size:12px;color:var(--nx-muted);">{{ ver.source|title }} · {{ ver.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ ver.change_summary }}</div>
+              </div>
+              <form method="post" action="{{ url_for('resumes.restore_version', resume_id=resume.id, version_id=ver.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm">Restore</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </details>
+    </div>
+
+    <div class="nx-preview-pane">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;color:var(--nx-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Live Overleaf-Style Preview</span>
+        <span style="font-size:12px;color:var(--nx-muted);">Matches exported PDF &amp; DOCX</span>
+      </div>
+      <div class="nx-preview-desk">
+        <div id="nx-resume-preview" class="nx-resume-sheet"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
