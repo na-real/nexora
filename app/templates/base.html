@@ -78,12 +78,16 @@
     </nav>
 
     <div class="nx-sidebar-footer">
-      <div class="nx-sidebar-footer-text" style="color:#94A3B8;margin-bottom:8px;">
-        Signed in as <strong style="color:#FFFFFF;">{{ current_user.full_name }}</strong>
+      <div class="nx-user-chip nx-sidebar-footer-text">
+        <span class="nx-avatar">{{ (current_user.full_name or current_user.email)[0]|upper }}</span>
+        <div style="min-width:0;">
+          <div style="color:#FFFFFF;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ current_user.full_name }}</div>
+          <div style="color:#8A9BB2;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ current_user.email }}</div>
+        </div>
       </div>
       <form method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm" style="width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.18);">
+        <button type="submit" class="nx-btn nx-btn-outline nx-btn-sm" style="width:100%;background:rgba(255,255,255,0.06);color:#E2E8F0;border-color:rgba(255,255,255,0.14);">
           <span class="nx-nav-label">Sign Out</span>
         </button>
       </form>

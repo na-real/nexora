@@ -21,7 +21,7 @@
           </select>
         {% endif %}
       </div>
-      <p class="nx-page-subtitle">Click any section on the left to edit, pick an Overleaf-style layout, and download PDF/DOCX anytime. Changes auto-save.</p>
+      <p class="nx-page-subtitle">Click any section on the left to edit, pick a clean typographic layout, and download PDF/DOCX anytime. Changes auto-save.</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <a href="{{ url_for('resumes.export_pdf', resume_id=resume.id) }}" class="nx-btn nx-btn-primary nx-btn-sm">Download PDF</a>
@@ -110,7 +110,7 @@
 
     <div class="nx-preview-pane">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:12px;color:var(--nx-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Live Overleaf-Style Preview</span>
+        <span style="font-size:12px;color:var(--nx-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Live Document Preview</span>
         <span style="font-size:12px;color:var(--nx-muted);">Matches exported PDF &amp; DOCX</span>
       </div>
       <div class="nx-preview-desk">

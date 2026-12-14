@@ -2,42 +2,140 @@
 {% block title %}NEXORA — Your Career. Your Next Chapter.{% endblock %}
 
 {% block public_content %}
-<div style="min-height:100vh;display:flex;flex-direction:column;background:var(--nx-bg);">
-  <header style="background:#fff;border-bottom:1px solid var(--nx-border);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-    <img src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="36">
-    <div style="display:flex;gap:10px;">
-      <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline">Sign In</a>
-      <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary">Get Started</a>
+<div class="nx-landing-page">
+  <header class="nx-landing-nav">
+    <div class="nx-landing-nav-inner">
+      <div style="display:flex;align-items:center;gap:28px;">
+        <img src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="32">
+        <nav class="nx-landing-links" aria-label="Product sections">
+          <a href="#workflow">Workflow</a>
+          <a href="#capabilities">Architecture</a>
+        </nav>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline nx-btn-sm">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary nx-btn-sm">Get Started</a>
+      </div>
     </div>
   </header>
 
-  <section style="max-width:1120px;margin:0 auto;padding:64px 24px 40px;text-align:center;">
-    <span class="nx-badge" style="margin-bottom:14px;">AI-Powered Career Intelligence Platform</span>
-    <h1 style="font-size:42px;line-height:1.15;color:var(--nx-navy);margin:0 0 16px;font-weight:800;letter-spacing:-0.03em;">
-      Your Career. Your Next Chapter.
-    </h1>
-    <p style="max-width:680px;margin:0 auto 28px;color:var(--nx-muted);font-size:17px;">
-      Build ATS-ready resumes grounded strictly in your verified experience, analyze target job descriptions, review every AI tailoring suggestion side-by-side, and track your career growth with full transparency.
-    </p>
-    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-      <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary" style="padding:12px 24px;font-size:15px;">Create Free Account</a>
-      <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline" style="padding:12px 24px;font-size:15px;">Sign In to Workspace</a>
-    </div>
-  </section>
+  <main style="flex:1;">
+    <div class="nx-landing-hero-wrap">
+      <section class="nx-landing-hero">
+        <div>
+          <span class="nx-landing-kicker">Career Intelligence Workspace</span>
+          <h1 class="nx-landing-h1">Tailor every resume without inventing a single line.</h1>
+          <p class="nx-landing-lead">
+            Keep your verified education, projects, and experience in one structured profile. Parse target job descriptions, review every AI suggestion side-by-side before applying it, and export print-ready PDF or DOCX resumes.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary" style="padding:10px 20px;">Create Free Account</a>
+            <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline" style="padding:10px 20px;">Sign In to Workspace</a>
+          </div>
+          <div class="nx-landing-meta">
+            <span>6 ATS-readable templates</span>
+            <span>Original resumes preserved</span>
+            <span>PDF &amp; DOCX export</span>
+          </div>
+        </div>
 
-  <section style="max-width:1120px;margin:0 auto;padding:20px 24px 64px;" class="nx-grid nx-grid-3">
-    <div class="nx-card">
-      <h3 class="nx-card-title">Verified Profile Source of Truth</h3>
-      <p style="color:var(--nx-muted);margin:0;">Store your real education, experience, projects, and confirmed skills once. NEXORA never invents qualifications or unverified metrics.</p>
+        <div class="nx-workbench" aria-label="Approval Center preview">
+          <div class="nx-workbench-chrome">
+            <div class="nx-chrome-dots"><span></span><span></span><span></span></div>
+            <div class="nx-chrome-url">nexora / tailoring / approval-center</div>
+            <span class="nx-badge nx-badge-success" style="font-size:11px;">Verified Source</span>
+          </div>
+          <div class="nx-workbench-bar">
+            <span>Target: Backend Engineer</span>
+            <span style="color:var(--nx-blue);">Keyword Coverage: 84% est.</span>
+          </div>
+          <div class="nx-workbench-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <strong style="font-size:13.5px;color:var(--nx-navy);">Professional Summary</strong>
+              <span class="nx-badge nx-badge-neutral">Pending Review</span>
+            </div>
+            <div style="font-size:12px;color:var(--nx-muted);">Evidence: Verified profile skills (Python, Flask, PostgreSQL)</div>
+
+            <div class="nx-workbench-diff">
+              <div class="nx-workbench-pane orig">
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#B42323;margin-bottom:4px;">Original</div>
+                Software developer experienced with Python web applications and relational databases.
+              </div>
+              <div class="nx-workbench-pane prop">
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--nx-blue);margin-bottom:4px;">Proposed</div>
+                Backend developer with verified experience building REST services in Python, Flask, and PostgreSQL.
+              </div>
+            </div>
+
+            <div class="nx-workbench-foot">
+              <span>Missing from profile: <strong style="color:var(--nx-error);">Docker</strong> (never auto-added)</span>
+              <div style="display:flex;gap:6px;">
+                <span class="nx-btn nx-btn-success nx-btn-sm" style="cursor:default;">Approve</span>
+                <span class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:default;">Edit</span>
+                <span class="nx-btn nx-btn-outline nx-btn-sm" style="cursor:default;color:var(--nx-error);">Reject</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-    <div class="nx-card">
-      <h3 class="nx-card-title">Approval-First AI Tailoring</h3>
-      <p style="color:var(--nx-muted);margin:0;">Compare your resume against any job description, inspect every proposed edit side-by-side, approve or customize changes, and keep your original intact.</p>
+
+    <section id="workflow" class="nx-workflow-band">
+      <div class="nx-workflow-grid">
+        <div class="nx-workflow-step">
+          <div class="nx-workflow-num">01</div>
+          <h3>Verified Profile</h3>
+          <p>Maintain your real education, roles, projects, and confirmed skills as the single source of truth.</p>
+        </div>
+        <div class="nx-workflow-step">
+          <div class="nx-workflow-num">02</div>
+          <h3>Job Analysis</h3>
+          <p>Paste or upload PDF, DOCX, or TXT postings to separate mandatory requirements from preferred skills.</p>
+        </div>
+        <div class="nx-workflow-step">
+          <div class="nx-workflow-num">03</div>
+          <h3>Side-by-Side Approval</h3>
+          <p>Approve, edit, or reject every proposed change individually before creating a new tailored version.</p>
+        </div>
+        <div class="nx-workflow-step">
+          <div class="nx-workflow-num">04</div>
+          <h3>ATS, Cover Letters &amp; Track</h3>
+          <p>Export PDF/DOCX, check keyword coverage, draft tone-matched cover letters, and track applications.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="nx-capabilities-band">
+      <div class="nx-cap-panel">
+        <h3>Typographic Resume Builder &amp; Version History</h3>
+        <p>Import existing PDF or DOCX resumes, edit structured sections with live preview, compare snapshots, and export matching documents.</p>
+        <div class="nx-cap-tags">
+          <span class="nx-cap-tag">Classic Professional</span>
+          <span class="nx-cap-tag">Modern Minimal</span>
+          <span class="nx-cap-tag">Software Engineer</span>
+          <span class="nx-cap-tag">Student / Fresher</span>
+          <span class="nx-cap-tag">Executive</span>
+          <span class="nx-cap-tag">Deedy Two-Column</span>
+        </div>
+      </div>
+      <div class="nx-cap-panel">
+        <h3>Deterministic ATS &amp; Skill Gap Intelligence</h3>
+        <p>Transparent score breakdowns for structure, readability, and keyword overlap, paired with a personal learning roadmap that requires explicit confirmation.</p>
+        <div class="nx-cap-tags">
+          <span class="nx-cap-tag">Estimated ATS Breakdown</span>
+          <span class="nx-cap-tag">5-Tone Cover Letters</span>
+          <span class="nx-cap-tag">Learning Roadmap</span>
+          <span class="nx-cap-tag">Application Pipeline</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--nx-border);background:#FAFBFD;">
+    <div style="max-width:1180px;width:100%;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--nx-muted);">
+      <span><strong style="color:var(--nx-navy);">NEXORA</strong> — Your Career. Your Next Chapter.</span>
+      <span>Argon2id authentication · CSRF protected · User-isolated storage</span>
     </div>
-    <div class="nx-card">
-      <h3 class="nx-card-title">End-to-End Career Suite</h3>
-      <p style="color:var(--nx-muted);margin:0;">Generate tailored PDF/DOCX resumes across 5 templates, craft personalized cover letters, run ATS checks, map skill gaps, and track applications.</p>
-    </div>
-  </section>
+  </footer>
 </div>
 {% endblock %}
