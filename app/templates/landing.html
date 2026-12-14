@@ -6,13 +6,15 @@
   <header class="nx-landing-nav">
     <div class="nx-landing-nav-inner">
       <div style="display:flex;align-items:center;gap:28px;">
-        <img src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="32">
+        <img class="nx-logo-light-only" src="{{ url_for('static', filename='images/nexora-logo-light.svg') }}" alt="NEXORA" height="32">
+        <img class="nx-logo-dark-only" src="{{ url_for('static', filename='images/nexora-logo-dark.svg') }}" alt="NEXORA" height="32">
         <nav class="nx-landing-links" aria-label="Product sections">
           <a href="#workflow">Workflow</a>
           <a href="#capabilities">Architecture</a>
         </nav>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="nx-theme-toggle" data-theme-toggle aria-label="Toggle color theme">Dark</button>
         <a href="{{ url_for('auth.login') }}" class="nx-btn nx-btn-outline nx-btn-sm">Sign In</a>
         <a href="{{ url_for('auth.register') }}" class="nx-btn nx-btn-primary nx-btn-sm">Get Started</a>
       </div>
@@ -58,7 +60,7 @@
 
             <div class="nx-workbench-diff">
               <div class="nx-workbench-pane orig">
-                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:#B42323;margin-bottom:4px;">Original</div>
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--nx-error);margin-bottom:4px;">Original</div>
                 Software developer experienced with Python web applications and relational databases.
               </div>
               <div class="nx-workbench-pane prop">
@@ -131,7 +133,7 @@
     </section>
   </main>
 
-  <footer style="border-top:1px solid var(--nx-border);background:#FAFBFD;">
+  <footer class="nx-landing-footer">
     <div style="max-width:1180px;width:100%;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--nx-muted);">
       <span><strong style="color:var(--nx-navy);">NEXORA</strong> — Your Career. Your Next Chapter.</span>
       <span>Argon2id authentication · CSRF protected · User-isolated storage</span>

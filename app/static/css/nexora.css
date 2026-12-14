@@ -1106,3 +1106,209 @@ a:hover { text-decoration: underline; }
   .nx-r-deedy-left { border-right: 0; padding-right: 0; }
   .nx-content { padding: 16px; }
 }
+
+/* Theme Toggle & Light/Dark Brand Swap */
+.nx-logo-dark-only { display: none; }
+[data-theme="dark"] .nx-logo-light-only { display: none; }
+[data-theme="dark"] .nx-logo-dark-only { display: inline-block; }
+
+.nx-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--nx-border-strong);
+  background: var(--nx-white);
+  color: var(--nx-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.nx-theme-toggle:hover {
+  border-color: var(--nx-blue);
+  color: var(--nx-blue);
+}
+
+.nx-landing-footer {
+  border-top: 1px solid var(--nx-border);
+  background: #FAFBFD;
+}
+
+/* Dark Mode Palette & Surfaces */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --nx-navy: #E8EFFA;
+  --nx-navy-soft: #C7D6ED;
+  --nx-blue: #4B80F0;
+  --nx-blue-hover: #3B6FE0;
+  --nx-blue-soft: #7CA2F7;
+  --nx-blue-tint: rgba(75, 128, 240, 0.15);
+  --nx-bg: #0B1220;
+  --nx-white: #121C2E;
+  --nx-text: #DCE4F0;
+  --nx-muted: #94A3B8;
+  --nx-border: #23324B;
+  --nx-border-strong: #314463;
+  --nx-success: #22C55E;
+  --nx-success-bg: rgba(34, 197, 94, 0.14);
+  --nx-warning: #F59E0B;
+  --nx-warning-bg: rgba(245, 158, 11, 0.14);
+  --nx-error: #F87171;
+  --nx-error-bg: rgba(248, 113, 113, 0.14);
+  --nx-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+  --nx-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.36);
+}
+
+[data-theme="dark"] a { color: #7DA7FF; }
+[data-theme="dark"] .nx-topbar {
+  background: rgba(15, 24, 41, 0.88);
+  border-bottom-color: var(--nx-border);
+}
+[data-theme="dark"] .nx-sidebar {
+  background: linear-gradient(180deg, #070D18 0%, #0C1526 100%);
+  border-right-color: var(--nx-border);
+}
+[data-theme="dark"] .nx-sidebar-footer {
+  background: rgba(5, 9, 18, 0.55);
+  border-top-color: var(--nx-border);
+}
+[data-theme="dark"] .nx-btn-navy {
+  background: #213757;
+  color: #F8FAFC;
+  border-color: #324E78;
+}
+[data-theme="dark"] .nx-btn-navy:hover { background: #2A456D; color: #FFFFFF; }
+[data-theme="dark"] .nx-btn-outline {
+  background: #172338;
+  color: #DCE4F0;
+  border-color: #2E405E;
+}
+[data-theme="dark"] .nx-btn-outline:hover {
+  background: #1E2D46;
+  border-color: #46608A;
+  color: #FFFFFF;
+}
+[data-theme="dark"] .nx-badge-success { color: #6EE7B7; }
+[data-theme="dark"] .nx-badge-warning { color: #FCD34D; }
+[data-theme="dark"] .nx-badge-error { color: #FCA5A5; }
+[data-theme="dark"] .nx-badge-neutral { background: #1D2B42; color: #CBD5E1; }
+
+[data-theme="dark"] .nx-alert-success { border-color: rgba(34, 197, 94, 0.35); color: #86EFAC; }
+[data-theme="dark"] .nx-alert-warning { border-color: rgba(245, 158, 11, 0.35); color: #FCD34D; }
+[data-theme="dark"] .nx-alert-error { border-color: rgba(248, 113, 113, 0.35); color: #FCA5A5; }
+
+[data-theme="dark"] .nx-demo-banner {
+  background: #172338;
+  color: #B6C3D6;
+  border-color: var(--nx-border);
+}
+[data-theme="dark"] .nx-table th {
+  background: #162236;
+  color: #94A3B8;
+}
+[data-theme="dark"] .nx-table tbody tr:hover,
+[data-theme="dark"] .nx-row-item:hover {
+  background: #18253B;
+}
+[data-theme="dark"] .nx-progress { background: #23324B; }
+[data-theme="dark"] .nx-empty { background: #162236; }
+[data-theme="dark"] .nx-input,
+[data-theme="dark"] .nx-select,
+[data-theme="dark"] .nx-textarea {
+  background: #0E1726;
+  border-color: #2C3D59;
+  color: #E2E8F0;
+}
+[data-theme="dark"] .nx-input:disabled {
+  background: #141F33;
+  color: #7D8DA6;
+}
+[data-theme="dark"] .nx-auth-page {
+  background-color: #090F1C;
+  background-image: radial-gradient(#1F2E47 1px, transparent 1px);
+}
+[data-theme="dark"] .nx-auth-card {
+  background: #121C2E;
+  border-color: #263752;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Dark Mode Landing Page */
+[data-theme="dark"] .nx-landing-page { background: #0B1220; color: var(--nx-text); }
+[data-theme="dark"] .nx-landing-nav {
+  background: rgba(11, 18, 32, 0.88);
+  border-bottom-color: var(--nx-border);
+}
+[data-theme="dark"] .nx-landing-hero-wrap {
+  background-color: #0B1220;
+  background-image: radial-gradient(#1D2C45 1px, transparent 1px);
+}
+[data-theme="dark"] .nx-landing-kicker {
+  background: rgba(75, 128, 240, 0.16);
+  border-color: rgba(75, 128, 240, 0.34);
+  color: #93B4FA;
+}
+[data-theme="dark"] .nx-workbench {
+  background: #121C2E;
+  border-color: #273954;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48);
+}
+[data-theme="dark"] .nx-workbench-chrome { background: #0F1727; }
+[data-theme="dark"] .nx-chrome-dots span { background: #334663; }
+[data-theme="dark"] .nx-chrome-url { background: #162236; border-color: #2A3B58; }
+[data-theme="dark"] .nx-workbench-bar { background: #152135; }
+[data-theme="dark"] .nx-workbench-body { background: #121C2E; }
+[data-theme="dark"] .nx-workbench-pane.orig,
+[data-theme="dark"] .nx-diff-box {
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.25);
+  border-left: 3px solid #F87171;
+  color: #E2E8F0;
+}
+[data-theme="dark"] .nx-workbench-pane.prop,
+[data-theme="dark"] .nx-diff-box.proposed {
+  background: rgba(75, 128, 240, 0.11);
+  border-color: rgba(75, 128, 240, 0.34);
+  border-left: 3px solid #6489EF;
+  color: #F1F5F9;
+}
+[data-theme="dark"] .nx-workflow-band,
+[data-theme="dark"] .nx-landing-footer {
+  background: #0E1728;
+}
+[data-theme="dark"] .nx-cap-panel { background: #121C2E; }
+[data-theme="dark"] .nx-cap-tag { background: #172338; color: #DCE4F0; }
+
+/* Dark Mode Builder Controls (keep resume paper white!) */
+[data-theme="dark"] .nx-tpl-pill { background: #162236; }
+[data-theme="dark"] .nx-tpl-pill:hover { background: #1C2B44; border-color: #46608A; }
+[data-theme="dark"] .nx-tpl-pill.active { background: rgba(75, 128, 240, 0.18); border-color: #4B80F0; }
+[data-theme="dark"] .nx-sec-pill { background: #162236; }
+[data-theme="dark"] .nx-sec-pill.active { background: var(--nx-blue); border-color: var(--nx-blue); color: #FFFFFF; }
+[data-theme="dark"] .nx-acc-card.is-open { border-color: #3B6FE0; }
+[data-theme="dark"] .nx-acc-head { background: #121C2E; }
+[data-theme="dark"] .nx-acc-head:hover { background: #172338; }
+[data-theme="dark"] .nx-item-box { background: #162236; }
+[data-theme="dark"] .nx-more-dropdown { background: #152136; border-color: #2B3E5C; }
+[data-theme="dark"] .nx-more-item:hover { background: #1D2D48; color: #FFFFFF; }
+[data-theme="dark"] .nx-preview-desk {
+  background: #070C15;
+  border-color: #22314A;
+}
+/* Keep printable resume paper white with dark ink in both Day and Dark modes */
+[data-theme="dark"] .nx-resume-sheet {
+  background: #FFFFFF;
+  color: #1F2937;
+  border-color: #334155;
+}
+[data-theme="dark"] .nx-resume-sheet .nx-r-name,
+[data-theme="dark"] .nx-resume-sheet .nx-r-item-head { color: #111827; }
+[data-theme="dark"] .nx-resume-sheet .nx-r-sec-title { color: #111827; }
+[data-theme="dark"] .nx-resume-sheet.tpl-modern_minimal .nx-r-sec-title,
+[data-theme="dark"] .nx-resume-sheet.tpl-overleaf_deedy .nx-r-sec-title { color: #2563EB; }
+[data-theme="dark"] .nx-resume-sheet.tpl-software_engineer .nx-r-sec-title { color: #1E3A8A; }
+[data-theme="dark"] .nx-resume-sheet.tpl-executive_professional .nx-r-sec-title { color: #14243A; }

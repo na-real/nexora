@@ -15,14 +15,15 @@ from tests.conftest import login_client
 
 
 def test_public_routes_and_static_assets(client):
-    assert client.get("/").status_code == 200
-    assert client.get("/login").status_code == 200
-    assert client.get("/register").status_code == 200
-    assert client.get("/forgot-password").status_code == 200
+    for path in ("/", "/login", "/register", "/forgot-password"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert b"data-theme-toggle" in page.data
     assert client.get("/health").status_code == 200
 
     for asset in (
         "/static/css/nexora.css",
+        "/static/js/theme.js",
         "/static/js/nexora.js",
         "/static/images/favicon.svg",
         "/static/images/nexora-logo-dark.svg",
@@ -31,6 +32,7 @@ def test_public_routes_and_static_assets(client):
         resp = client.get(asset)
         assert resp.status_code == 200, f"Missing static asset: {asset}"
         assert len(resp.data) > 50
+    assert b'[data-theme="dark"]' in client.get("/static/css/nexora.css").data
 
 
 def test_all_authenticated_navigation_pages_and_empty_states(client, create_user):

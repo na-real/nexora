@@ -545,7 +545,7 @@
               <span class="nx-acc-summary">${escapeHtml(summarizeSection(sec))}</span>
             </div>
             <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
-              <label style="font-size:12px;color:#5F6C80;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <label style="font-size:12px;color:var(--nx-muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
                 <input type="checkbox" data-toggle-visible ${sec.is_visible ? "checked" : ""}> Show
               </label>
               <button type="button" class="nx-btn nx-btn-outline nx-btn-sm" data-move="up" title="Move section up" ${idx === 0 ? "disabled" : ""}>↑</button>

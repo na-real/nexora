@@ -6,6 +6,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/nexora.css') }}">
 </head>
 <body>
@@ -103,6 +104,7 @@
         <span style="font-size:13px;color:var(--nx-muted);font-weight:500;">{{ app_tagline }}</span>
       </div>
       <div class="nx-topbar-right">
+        <button type="button" class="nx-theme-toggle" data-theme-toggle aria-label="Toggle color theme">Dark</button>
         {% if demo_mode %}
           <span class="nx-demo-banner" title="OPENAI_API_KEY is not set; deterministic local analysis is active.">Demo AI Mode Active</span>
         {% else %}
