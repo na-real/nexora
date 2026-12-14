@@ -203,8 +203,8 @@ a:hover { text-decoration: underline; }
 }
 
 .nx-content {
-  padding: 26px 32px;
-  max-width: 1400px;
+  padding: 32px 40px;
+  max-width: 1260px;
   width: 100%;
   margin: 0 auto;
 }
@@ -214,9 +214,9 @@ a:hover { text-decoration: underline; }
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 
 .nx-page-title {
@@ -258,6 +258,22 @@ a:hover { text-decoration: underline; }
 .nx-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .nx-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nx-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.nx-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--nx-white);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius);
+  box-shadow: var(--nx-shadow);
+  margin-bottom: 26px;
+  overflow: hidden;
+}
+.nx-metric-cell {
+  padding: 20px 22px;
+  border-right: 1px solid var(--nx-border);
+}
+.nx-metric-cell:last-child { border-right: 0; }
 
 .nx-stat-card {
   background: var(--nx-white);
@@ -1056,7 +1072,8 @@ a:hover { text-decoration: underline; }
 .nx-mobile-only { display: none; }
 
 @media (max-width: 1024px) {
-  .nx-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-grid-4, .nx-metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-metric-cell { border-bottom: 1px solid var(--nx-border); }
   .nx-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nx-builder-layout { grid-template-columns: 1fr; }
   .nx-preview-pane { position: static; }
@@ -1078,9 +1095,10 @@ a:hover { text-decoration: underline; }
   }
   .nx-mobile-only { display: inline-flex; }
   .nx-desktop-only { display: none; }
-  .nx-grid-2, .nx-grid-3, .nx-grid-4, .nx-diff-grid, .nx-r-deedy-grid, .nx-workbench-diff, .nx-workflow-grid, .nx-capabilities-band {
+  .nx-grid-2, .nx-grid-3, .nx-grid-4, .nx-metric-strip, .nx-diff-grid, .nx-r-deedy-grid, .nx-workbench-diff, .nx-workflow-grid, .nx-capabilities-band {
     grid-template-columns: 1fr;
   }
+  .nx-metric-cell { border-right: 0; }
   .nx-landing-h1 { font-size: 30px; }
   .nx-landing-links { display: none; }
   .nx-workflow-step { border-right: 0; }

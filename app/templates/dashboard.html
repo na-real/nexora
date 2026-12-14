@@ -8,61 +8,49 @@
     <p class="nx-page-subtitle">Your resumes, tailored applications, and career workspace.</p>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;">
-    <a href="{{ url_for('resumes.builder') }}" class="nx-btn nx-btn-primary">Open Resume Builder</a>
-    <a href="{{ url_for('tailoring.index') }}" class="nx-btn nx-btn-navy">Tailor for a Job</a>
+    <a href="{{ url_for('resumes.builder') }}" class="nx-btn nx-btn-primary">Resume Builder</a>
+    <a href="{{ url_for('tailoring.index') }}" class="nx-btn nx-btn-outline">Tailor for a Job</a>
   </div>
 </div>
 
-{% if profile_completion < 50 %}
-<div class="nx-card" style="margin-bottom:20px;border-left:4px solid var(--nx-blue);">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-    <div>
-      <h3 style="margin:0 0 4px;color:var(--nx-navy);font-size:15.5px;">Complete your Career Profile</h3>
-      <p style="margin:0;color:var(--nx-muted);font-size:13.5px;">Save your experience and skills once to reuse across every resume template.</p>
-    </div>
-    <a href="{{ url_for('profile.view_profile') }}" class="nx-btn nx-btn-primary nx-btn-sm">Complete Profile ({{ profile_completion }}%)</a>
-  </div>
-</div>
-{% endif %}
-
-<div class="nx-grid nx-grid-4" style="margin-bottom:24px;">
-  <div class="nx-stat-card">
-    <div class="nx-stat-top">
-      <div class="nx-stat-label">Profile Completion</div>
-      <span class="nx-stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-    </div>
+<!-- Unified 4-Column Metric Strip -->
+<div class="nx-metric-strip">
+  <div class="nx-metric-cell">
+    <div class="nx-stat-label">Profile Completion</div>
     <div class="nx-stat-value">{{ profile_completion }}%</div>
     <div class="nx-progress" style="margin-top:10px;"><div class="nx-progress-bar" style="width:{{ profile_completion }}%;"></div></div>
+    {% if profile_completion < 100 %}
+      <div style="margin-top:8px;font-size:12.5px;"><a href="{{ url_for('profile.view_profile') }}">Complete profile →</a></div>
+    {% endif %}
   </div>
-  <div class="nx-stat-card">
-    <div class="nx-stat-top">
-      <div class="nx-stat-label">Resumes</div>
-      <span class="nx-stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
-    </div>
+
+  <div class="nx-metric-cell">
+    <div class="nx-stat-label">Resumes</div>
     <div class="nx-stat-value">{{ total_resumes }}</div>
-    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:6px;">{{ jobs_count }} job(s) analyzed</div>
-  </div>
-  <div class="nx-stat-card">
-    <div class="nx-stat-top">
-      <div class="nx-stat-label">Latest ATS Estimate</div>
-      <span class="nx-stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:8px;">
+      {{ jobs_count }} job(s) analyzed · <a href="{{ url_for('resumes.list_resumes') }}#upload-resume">Upload</a>
     </div>
+  </div>
+
+  <div class="nx-metric-cell">
+    <div class="nx-stat-label">Latest ATS Estimate</div>
     <div class="nx-stat-value">{{ latest_ats.overall_score ~ '/100' if latest_ats else '—' }}</div>
-    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:6px;">
-      {% if latest_ats %}{{ latest_ats.keyword_match_pct }}% keyword match{% else %}<a href="{{ url_for('ats.index') }}">Run ATS check</a>{% endif %}
+    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:8px;">
+      {% if latest_ats %}{{ latest_ats.keyword_match_pct }}% keyword match{% else %}<a href="{{ url_for('ats.index') }}">Run ATS check →</a>{% endif %}
     </div>
   </div>
-  <div class="nx-stat-card">
-    <div class="nx-stat-top">
-      <div class="nx-stat-label">Applications</div>
-      <span class="nx-stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
-    </div>
+
+  <div class="nx-metric-cell">
+    <div class="nx-stat-label">Applications</div>
     <div class="nx-stat-value">{{ app_stats.total }}</div>
-    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:6px;">{{ app_stats.interviews }} interviews · {{ app_stats.offers }} offers</div>
+    <div style="font-size:12.5px;color:var(--nx-muted);margin-top:8px;">
+      {{ app_stats.interviews }} interviews · {{ app_stats.offers }} offers
+    </div>
   </div>
 </div>
 
-<div class="nx-grid nx-grid-2" style="margin-bottom:20px;">
+<!-- Clean 2-Column Workspace -->
+<div class="nx-grid nx-grid-2">
   <div class="nx-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <h2 class="nx-card-title" style="margin:0;">Recent Resumes</h2>
@@ -81,10 +69,9 @@
         {% endfor %}
       </ul>
     {% else %}
-      <div class="nx-empty">
-        <h3>No resumes yet</h3>
-        <p>Upload an existing PDF/DOCX or build one from your profile.</p>
-        <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-primary nx-btn-sm">Create or Upload Resume</a>
+      <div style="padding:18px 0 6px;color:var(--nx-muted);font-size:13.5px;">
+        <p style="margin:0 0 12px;">No resumes yet. Build one from your verified profile or import an existing PDF/DOCX.</p>
+        <a href="{{ url_for('resumes.list_resumes') }}" class="nx-btn nx-btn-outline nx-btn-sm">Create or Upload Resume</a>
       </div>
     {% endif %}
   </div>
@@ -107,24 +94,11 @@
         {% endfor %}
       </ul>
     {% else %}
-      <div class="nx-empty">
-        <h3>No applications yet</h3>
-        <p>Track roles and which tailored resume you submitted.</p>
+      <div style="padding:18px 0 6px;color:var(--nx-muted);font-size:13.5px;">
+        <p style="margin:0 0 12px;">No applications tracked yet. Record roles, deadlines, and which tailored resume you sent.</p>
         <a href="{{ url_for('applications.index') }}" class="nx-btn nx-btn-outline nx-btn-sm">Add Application</a>
       </div>
     {% endif %}
   </div>
-</div>
-
-<div class="nx-card" style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-  <div style="font-size:13.5px;color:var(--nx-muted);">
-    <strong>More tools:</strong>
-    <a href="{{ url_for('cover_letters.index') }}" style="margin-left:8px;">Cover Letters ({{ recent_cover_letters|length }})</a>
-    <span style="margin:0 8px;">·</span>
-    <a href="{{ url_for('skill_gaps.index') }}">Skill Gaps{% if latest_skill_gap %} ({{ latest_skill_gap.missing_mandatory_skills|length }} mandatory missing){% endif %}</a>
-    <span style="margin:0 8px;">·</span>
-    <a href="{{ url_for('jobs.list_jobs') }}">Job Analyzer</a>
-  </div>
-  <a href="{{ url_for('resumes.list_resumes') }}#upload-resume" class="nx-btn nx-btn-outline nx-btn-sm">Upload PDF / DOCX</a>
 </div>
 {% endblock %}
