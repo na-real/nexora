@@ -215,11 +215,7 @@ pytest -v
 
 ---
 
-## 15. Contributing & Future Improvements
-
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
-### Future Improvements
+## 15. Future Improvements
 
 - Direct OAuth2 sign-in (Google / GitHub) alongside Argon2 accounts.
 - Automated email delivery (SMTP/SendGrid) for password reset links in production.
